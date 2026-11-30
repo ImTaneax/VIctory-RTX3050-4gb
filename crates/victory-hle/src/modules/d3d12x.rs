@@ -54,6 +54,23 @@ pub fn precompile(container: &[u8]) -> Result<bool, String> {
     }
 }
 
+/// Only records `container`'s programs in the index of the precompiled
+/// pipeline methods (no translation): what a run needs to make device
+/// method 0x218's pipelines, built at a first start that has no index.
+pub fn index_container(container: &[u8]) {
+    #[cfg(windows)]
+    victory_gpu::precompiled::record(container);
+    #[cfg(not(windows))]
+    let _ = container;
+}
+
+/// Whether the index of the precompiled pipeline methods has entries.
+pub fn precompiled_index_present(dir: &std::path::Path) -> bool {
+    ["index.txt", "index-warm.txt"]
+        .iter()
+        .any(|f| std::fs::metadata(dir.with_file_name("precompiled").join(f)).is_ok_and(|m| m.len() > 1000))
+}
+
 /// The fork's offline warm-up (`victory translate --warm`), by
 /// [`precompile`]: whether it was translated now.
 pub fn warm_shader(container: &[u8]) -> Result<bool, String> {

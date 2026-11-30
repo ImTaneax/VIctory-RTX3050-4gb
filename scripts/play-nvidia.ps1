@@ -70,6 +70,9 @@ $settings = @{
     # Disable D3D background shader recompile threads competing with 6P+4E laptop cores.
     VICTORY_D3D12_BACKGROUND = '0'
     VICTORY_LOG = $LogLevel
+    # This script names every setting itself (-Safe, -RayTracing ...): no built-in defaults
+    # (apps\victory\src\defaults.rs, for launchers that start victory.exe bare).
+    VICTORY_DEFAULTS = '0'
 }
 
 if (-not $SeriesX -and -not $UseFsr) {

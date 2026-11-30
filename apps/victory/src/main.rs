@@ -4,6 +4,7 @@
 //! the user's cache directory (outside the repository).
 
 mod census;
+mod defaults;
 mod inspect;
 #[cfg(windows)]
 mod native_1440p;
@@ -160,9 +161,12 @@ enum Command {
         /// Actually start the title. Without it, stop after binding.
         #[arg(long)]
         execute: bool,
-        /// The console model the title sees (device type, memory).
-        #[arg(long, value_enum, default_value_t = Console::SeriesX)]
-        console: Console,
+        /// The console model the title sees (device type, memory). Default:
+        /// series-s, as every measured run of this fork (series-x on a 4 GB
+        /// card runs DLSS out of memory: a white picture); series-x with
+        /// `VICTORY_DEFAULTS=0`.
+        #[arg(long, value_enum)]
+        console: Option<Console>,
         /// Arguments for the title, after `--` (it reads the whole command
         /// line; a title that relaunches itself passes some).
         #[arg(last = true)]
@@ -189,6 +193,11 @@ enum Console {
 }
 
 fn main() -> Result<()> {
+    // Before logging and any thread: a launcher's bare `run` gets the
+    // settings the scripts give (`defaults`).
+    if std::env::args().nth(1).as_deref() == Some("run") {
+        defaults::apply();
+    }
     victory_core::logging::init("info");
     // The audio recorder `run` starts for `VICTORY_AUDIO_CAPTURE`.
     #[cfg(all(windows, feature = "diagnostics"))]
@@ -263,6 +272,7 @@ fn main() -> Result<()> {
             title_args,
         } => {
             victory_hle::runtime::set_title_args(title_args);
+            let console = console.unwrap_or(if defaults::on() { Console::SeriesS } else { Console::SeriesX });
             run::run(&exe, unimplemented, strict, execute, console)
         }
         #[cfg(all(windows, feature = "diagnostics"))]

@@ -14,6 +14,8 @@ Built on the RTX 3050 laptop fork by snre-fluar, with parts ported from VIctory-
 2. Use it with a launcher that takes a VIctory build, for example **XSEmu** (add it as a runner) or the **FurrVI launcher** (add this repository as a custom build; it builds it for you). Or put it next to your other VIctory build and start it the same way.
 3. Run the launcher's shader warm-up / pre-cache once (it calls `victory.exe warm <game folder>` or `preload <game folder>`), then play.
 
+Started by a launcher (`victory.exe run <game exe> --execute`, no script), it now uses the same settings our measurements were made with: the Series S profile, DLSS Balanced, the picture fixes (NaN scrub, enough descriptor slots, ray-tracing work left out) and the 4-6 GB VRAM limits when it finds such a card. The first start also builds the index of precompiled shader programs by itself (about a second; without it heads and faces were missing). A launcher or you can still set any `VICTORY_*` variable or pass `--console series-x`; `VICTORY_DEFAULTS=0` turns the built-in settings off.
+
 You need your own copy of the game; nothing of the game is here. Made for NVIDIA cards (RTX 3050 Laptop 4 GB is the test machine).
 
 ## First start: translate the shaders first (or expect 1 fps for a while)
@@ -22,7 +24,7 @@ On the first start the game's tens of thousands of shaders are translated while 
 
 ```powershell
 $env:VICTORY_HOST_WAVE = "32"   # NVIDIA cards
-targeteleaseictory.exe shaders "C:\Games\GTA6\game_scarlett_master.exe"
+.\target\release\victory.exe shaders "C:\Games\GTA6\game_scarlett_master.exe"
 ```
 
 This fills the shader cache and the index of precompiled programs (takes a while, once). Also needed: 16 GB RAM, the game and the pagefile on an SSD (a hard disk stutters badly while the world streams), and few other programs open.
@@ -54,6 +56,7 @@ What changed it (each measured, most in A/B runs inside one session; `bench/nigh
 - Diagnostics build compiles again (`cargo build --profile diag -p victory --features diagnostics`); it names what the submitting thread waits for (the longest stalls: buffer copies done on the card whose destination a later step reads on the CPU).
 - Page-mapping copies (the world streaming in) take their locks once a call: 20-24 % less time on the title thread that does them (`VICTORY_MAP_HELD`).
 - Launchers: `warm <game folder>` and `preload <game folder>` work (XSEmu's warm-up failed before).
+- Launchers get what the scripts give: a bare `victory.exe run` used none of our ~70 settings and the Series X profile (on a 4 GB card DLSS then ran out of memory: a white picture), and without `victory shaders` there was no index for the precompiled programs (missing heads). Now the measured settings are the defaults, Series S is the default profile, and the index is built at the first start.
 - At most 4 of the title's submissions are prepared as one (was 16, `VICTORY_JOIN_FEWER`): joined parts are reported done only when the last has run, and a thread timeline showed the title polling up to 81 ms a frame for that. Two A/B walks: 5 of 6 comparable pairs faster, up to 238 -> 172 ms a frame.
 - The landing thread tells the title as soon as the work ahead of its signal has landed, instead of after everything the card finished (`VICTORY_RELAY_EACH`): two A/B walks, 5 of 6 comparable pairs faster, mean -8 ms a frame.
 - The title may run three frames ahead of the card instead of two (`VICTORY_SUBMIT_FRAMES`, now 3 by default): two A/B walks faster in most comparable pairs, up to 147 -> 119 ms a frame.

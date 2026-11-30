@@ -393,6 +393,54 @@ pub fn run(
     Ok(())
 }
 
+/// A first start without the index of precompiled programs (no `victory
+/// shaders` before it, as launchers start a release): without it device
+/// method 0x218 makes no pipelines and their draws are dropped (100-226 a
+/// frame, about 4 %, faces and heads missing). Indexes the programs of the
+/// title's executable and its shader archives (`*shader*`), no translation:
+/// once, the index stays in the cache.
+pub fn index_beside(exe: &Path) {
+    let Some(dir) = exe.parent() else { return };
+    let started = std::time::Instant::now();
+    println!("shader index   none in the cache: indexing the title's shaders once (no translation) ...");
+    let mut files = vec![exe.to_path_buf()];
+    for entry in walkdir::WalkDir::new(dir).max_depth(3).into_iter().filter_map(Result::ok) {
+        let name = entry.file_name().to_string_lossy().to_lowercase();
+        if entry.file_type().is_file() && name.contains("shader") && entry.metadata().map_or(0, |m| m.len()) <= MAX_FILE {
+            files.push(entry.into_path());
+        }
+    }
+    let mut programs = 0usize;
+    // One writer per container: two threads storing the same file race.
+    let seen = Mutex::new(HashSet::new());
+    for file in &files {
+        let Ok(data) = std::fs::read(file) else { continue };
+        let jobs = sources(&data);
+        let next = AtomicUsize::new(0);
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get()).min(jobs.len().max(1));
+        std::thread::scope(|s| {
+            for _ in 0..threads {
+                s.spawn(|| {
+                    while let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        if let Some(bytes) = job.bytes()
+                            && lock(&seen).insert(blake3::hash(&bytes))
+                        {
+                            victory_hle::modules::d3d12x::index_container(&bytes);
+                        }
+                    }
+                });
+            }
+        });
+        programs += jobs.len();
+    }
+    let programs = lock(&seen).len().min(programs);
+    println!(
+        "shader index   {programs} containers from {} files indexed, {:.0} s",
+        files.len(),
+        started.elapsed().as_secs_f64()
+    );
+}
+
 /// Every shader found into the cache runs translate from.
 pub fn precompile(paths: Vec<PathBuf>, jobs: Option<usize>) -> Result<()> {
     let cfg = victory_core::Config::load()?;

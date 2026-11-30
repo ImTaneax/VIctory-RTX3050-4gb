@@ -91,7 +91,11 @@ pub fn run(
     } else {
         cfg.cache_subdir("images")?
     };
-    victory_hle::modules::d3d12x::use_shader_cache(cfg.cache_subdir("shaders")?);
+    let shaders = cfg.cache_subdir("shaders")?;
+    victory_hle::modules::d3d12x::use_shader_cache(shaders.clone());
+    if execute && !victory_hle::modules::d3d12x::precompiled_index_present(&shaders) {
+        crate::translate::index_beside(exe);
+    }
     let image = victory_loader::load(&prepared, &images)?;
     // The program is mapped from the copy `load` wrote: the file's bytes
     // and their patched copy are not read again, and were held for the
