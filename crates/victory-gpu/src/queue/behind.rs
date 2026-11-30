@@ -715,11 +715,13 @@ fn runs_most() -> usize {
 }
 
 /// How many presents may be in the line when a present call returns
-/// (`VICTORY_SUBMIT_FRAMES`; 1: the frame before is sent, this one may not be;
+/// (`VICTORY_SUBMIT_FRAMES`; 3 by default: two A/B walks on a 4 GB laptop
+/// with 4 parts joined and the relay landing up to each signal, 3 against 2
+/// faster in most comparable pairs, 147 -> 119 ms the most; 1: the frame before is sent, this one may not be;
 /// 0: both are).
 fn frames_most() -> usize {
     static MOST: OnceLock<usize> = OnceLock::new();
-    let most = *MOST.get_or_init(|| number("VICTORY_SUBMIT_FRAMES").unwrap_or(1));
+    let most = *MOST.get_or_init(|| number("VICTORY_SUBMIT_FRAMES").unwrap_or(3));
     // A/B in one run (`VICTORY_AB=..,VICTORY_FRAMES_AHEAD`): one more frame
     // may be in the line while the switch is on. Kelvaroq measured its like
     // (two frames ahead) against the slow frames: p95 568 -> 262 ms.

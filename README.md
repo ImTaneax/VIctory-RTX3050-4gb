@@ -35,6 +35,7 @@ What changed it (each measured, most in A/B runs inside one session; `bench/nigh
 - Diagnostics build compiles again (`cargo build --profile diag -p victory --features diagnostics`); it names what the submitting thread waits for (the longest stalls: buffer copies done on the card whose destination a later step reads on the CPU).
 - At most 4 of the title's submissions are prepared as one (was 16, `VICTORY_JOIN_FEWER`): joined parts are reported done only when the last has run, and a thread timeline showed the title polling up to 81 ms a frame for that. Two A/B walks: 5 of 6 comparable pairs faster, up to 238 -> 172 ms a frame.
 - The landing thread tells the title as soon as the work ahead of its signal has landed, instead of after everything the card finished (`VICTORY_RELAY_EACH`): two A/B walks, 5 of 6 comparable pairs faster, mean -8 ms a frame.
+- The title may run three frames ahead of the card instead of two (`VICTORY_SUBMIT_FRAMES`, now 3 by default): two A/B walks faster in most comparable pairs, up to 147 -> 119 ms a frame.
 
 Still the limit: RAM. The process holds 14-17 GB on a 16 GB machine and pages from the SSD while walking; 30 fps is not reached yet.
 
