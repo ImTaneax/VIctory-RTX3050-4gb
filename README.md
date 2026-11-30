@@ -1,0 +1,78 @@
+# VIctory-RTX3050-4gb
+
+An NVIDIA 4 GB VRAM / 16 GB RAM laptop-tuned fork of [VIctory](https://github.com/Marvisak/VIctory), a compatibility layer that runs an Xbox Series S title natively on Windows from files the user supplies.
+
+**This repository contains no game files, code or assets.** You need your own copy of the game. It is not affiliated with or endorsed by the game's developer or publisher.
+
+## Where this comes from
+
+Built on the RTX 3050 laptop fork by snre-fluar, with parts ported from VIctory-NVIDIA (trustno1-coder), Whiplash-NVIDIA, foxhound, Dathinel, TUFF and other public forks (credited in `docs/FORKS.md` and `bench/nightlog.md`). Every change here was measured walking through the world on an RTX 3050 Laptop 4 GB / i5-12450H / 16 GB RAM; the log of what helped and what did not is `bench/nightlog.md`. Start scripts name `C:\Games\GTA6\game_scarlett_master.exe`: point them at your own copy.
+
+## Measured on this hardware
+
+| Part | Value |
+|---|---|
+| GPU | NVIDIA RTX 3050 Laptop, 4 GB (D3D12 budget 3.37 GB, 32-lane waves) |
+| CPU | Intel i5-12450H (4P + 4E cores, 12 threads) |
+| RAM | 16 GB (15.7 GB usable), pagefile on NVMe |
+| Game profile | Series S, DLSS Balanced (1113x626 -> 1920x1080), no frame generation |
+
+Native frame rate (no frame generation counted), walking through the world on foot:
+
+| Stage | Median fps | Notes |
+|---|---|---|
+| Start of this work | 5.5-6.8 | 100-226 draws a frame dropped for missing pipelines |
+| Now | 7.0-7.5 | 0 draws dropped; standing still ~9.5 |
+
+What changed it (each measured, most in A/B runs inside one session; `bench/nightlog.md` has every run, including what did not help):
+
+- Black faces, bodies and walls: rewritten texture slots keep their old view until the new one is uploaded (`VICTORY_KEEP_SHOWN=2`, `VICTORY_KEEP_FULL`).
+- Compute pipelines from precompiled console code (device method 0x218, from Whiplash-NVIDIA): dropped draws 100-226 a frame -> 0.
+- Descriptor heap sync spread over its threads in smaller jobs: mean frame time -30 to -50 ms and a much lower p90 in A/B (`VICTORY_BEFORE_FINE`, `VICTORY_PAGES_FINE`); an A/A control run differed -26 to +15 ms.
+- Descriptor slot locks by hash (4,096 instead of 512 by index): lock waits 40 -> 14 ms a frame.
+- Loose windows reuse a larger window that already holds the memory: duplicated copies ~320 -> ~160 MB.
+
+Still the limit: RAM. The process holds 14-17 GB on a 16 GB machine and pages from the SSD while walking; 30 fps is not reached yet.
+
+## How to run it
+
+Windows 10/11 x64, an AVX2 CPU, a Direct3D 12 GPU with Shader Model 6.6 and mesh shader support, the pinned Rust toolchain, and MSVC C++ build tools with a Windows SDK are required.
+
+### Build
+
+```powershell
+cargo build --release --bin victory
+
+# Optional diagnostics build:
+cargo build --profile diag --bin victory --features diagnostics
+```
+
+### Launch
+
+Using the NVIDIA laptop PowerShell launcher (auto-detects `<= 6 GB` VRAM and `<= 20 GB` RAM):
+
+```powershell
+.\scripts\play-nvidia.ps1 -Exe "D:\Games\MyDump\game_scarlett_master.exe"
+```
+
+Or using `Play-VIctory.cmd`:
+
+```powershell
+$env:VICTORY_GAME_DIR = 'D:\Games\MyDump'
+.\Play-VIctory.cmd pareto-residency
+```
+
+Optional overrides on `scripts\play-nvidia.ps1`:
+- `-RenderScale '0.67'` (720p internal) or `'1.0'` (1080p) for sharper shadows at lower FPS (default on 4 GB VRAM: `'0.5'` with `VICTORY_OWN_UPSCALER=1`).
+- `-Build diag` to launch `target\diag\victory.exe`.
+- `-RayTracing` to keep ray-tracing passes enabled (disabled by default via `scripts\rt_off_hashes.txt` and `VICTORY_BVH_MISS=1`).
+
+## Verified Status (RTX 3050 Laptop 4 GB VRAM, 16 GB RAM)
+
+- **Menus / loading screens**: `30 fps`
+- **In-game world (1,400–3,500 draws/frame)**: `7–13 fps` (`75–134 ms/frame` CPU-bound in submission/refresh)
+
+## License
+
+GPL-3.0-or-later, as VIctory. See [LICENSE](LICENSE); the one file that is not
+covered is named in [docs/asset-policy.md](docs/asset-policy.md).
