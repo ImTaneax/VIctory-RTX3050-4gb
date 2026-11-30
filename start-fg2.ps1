@@ -17,4 +17,4 @@ if (Test-Path $menuFile) { foreach ($kv in Get-Content $menuFile) { $k, $v = $kv
 # EXTRA_RUN="K=V;K=V": further variables for this run only (bench\start-ab.ps1 -Extra);
 # play-nvidia drops VICTORY_ variables it is not given.
 if ($env:EXTRA_RUN) { foreach ($kv in $env:EXTRA_RUN.Split(';')) { $k, $v = $kv.Split('=', 2); if ($k) { $more[$k.Trim()] = $v } } }
-& "$d\scripts\play-nvidia.ps1" -Exe 'C:\Games\GTA6\game_scarlett_master.exe' -Build $(if ($env:BUILD_RUN) { $env:BUILD_RUN } else { 'release' }) -LogLevel info -Log 'C:\VIctory\logs\bench\fg2.log' -More $more
+& "$d\scripts\play-nvidia.ps1" -Exe 'C:\Games\GTA6\game_scarlett_master.exe' -Build $(if ($env:BUILD_RUN) { $env:BUILD_RUN } else { 'release' }) -LogLevel info -Log 'C:\Users\User\Documents\Codex\2026-11-27\victory-lowend\bench\fg2.log' -More $more

@@ -1,7 +1,7 @@
 # Texture and stability counters of the current fg2.log, for runs about black spots:
 # textures made in free pieces (and pieces gone), textures picked by index waiting / passed over,
 # the card's memory, and whether the device was lost. Screenshots miss black spots; these do not.
-$t = Get-Content 'C:\VIctory\logs\bench\fg2.log' -Encoding Unicode
+$t = Get-Content 'C:\Users\User\Documents\Codex\2026-11-27\victory-lowend\bench\fg2.log' -Encoding Unicode
 $j = ($t -join ' ') -replace '\s+', ' '
 $lost = [regex]::Matches($j, '0x887A000[5-7]').Count
 "device lost lines: $lost"

@@ -22,7 +22,7 @@ Native frame rate (no frame generation counted), walking through the world on fo
 | Stage | Median fps | Notes |
 |---|---|---|
 | Start of this work | 5.5-6.8 | 100-226 draws a frame dropped for missing pipelines |
-| Now | 7.0-7.5 | 0 draws dropped; standing still ~9.5 |
+| Now | 7.0-8.3 | 0 draws dropped; standing still ~9.5 |
 
 What changed it (each measured, most in A/B runs inside one session; `bench/nightlog.md` has every run, including what did not help):
 
@@ -31,6 +31,8 @@ What changed it (each measured, most in A/B runs inside one session; `bench/nigh
 - Descriptor heap sync spread over its threads in smaller jobs: mean frame time -30 to -50 ms and a much lower p90 in A/B (`VICTORY_BEFORE_FINE`, `VICTORY_PAGES_FINE`); an A/A control run differed -26 to +15 ms.
 - Descriptor slot locks by hash (4,096 instead of 512 by index): lock waits 40 -> 14 ms a frame.
 - Loose windows reuse a larger window that already holds the memory: duplicated copies ~320 -> ~160 MB.
+- A texture slot a draw reads through a table takes the texture queue's lock only when it is queued (`VICTORY_TABLED_BITS`; also fixes queue bits the remap paths never set): 4 of 6 A/B pairs faster, mean -7 ms a frame.
+- Diagnostics build compiles again (`cargo build --profile diag -p victory --features diagnostics`); it names what the submitting thread waits for (the longest stalls: buffer copies done on the card whose destination a later step reads on the CPU).
 
 Still the limit: RAM. The process holds 14-17 GB on a 16 GB machine and pages from the SSD while walking; 30 fps is not reached yet.
 

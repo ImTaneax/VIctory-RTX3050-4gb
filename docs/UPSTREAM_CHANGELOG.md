@@ -4,3 +4,135 @@ New commits per remote since the previous `bench/upstream.sh` run.
 
 ## 2026-11-30T11:11Z
 No new commits since the previous check (or first run: baseline recorded).
+
+## 2026-11-30T16:15Z
+
+- **Dathinel_victory-4gb** (Dathinel_victory-4gb/coolfox-4gb):
+  - 1efbf4178 11-30 13:28 Release 4gb-2026-11-30: warm-start fix, three real profiles, engine and distance switches (#55)
+- **DoubleGhosty_cool_fox** (DoubleGhosty_cool_fox):
+  - 164e130fe 11-30 15:29 HLE: fill GDKX-documented vtable gaps in dstorage, speech and accessibility
+  - 5328a1956 11-30 15:29 Play-VIctory-4GB: VICTORY_WAVE_WIDE=last for the 3 compute shaders that fail
+  - bb070ded0 11-30 15:29 Play-VIctory-4GB: four more optimizations from source analysis
+- **bbc** (bbc):
+  - df5f99399 11-30 15:09 Blackbebe: run an Xbox Series X title on PC Direct3D 12 (history squashed 2026-11-30)
+- **klbf** (klbf/v20-outils):
+  - e5a54f701 11-30 17:03 Performance overlay: short and fixed: the same figures always (FPS and real, ms, 1% low, GPU, CPU, VRAM, RAM, vers
+  - 40f955ba6 11-30 16:55 Performance overlay: every figure always in its place, numbers padded to their largest width (figure spaces), "--"
+  - 519a3fff9 11-30 16:38 Missions page: the done ones' heading says 7 days; changelog
+  - 37e309619 11-30 16:38 Missions: the done ones shown for 7 days, the 10 newest at most (Yvan)
+  - 330f22bac 11-30 16:37 Missions: the done ones stay on the page, greyed under the others with their day (run again, send again, Reopen br
+  - 9e1da6df5 11-30 16:32 F8: with AMD's frame generation, a picture in the capture's top-left part only is cut out of the black (#351); cha
+  - 0f310f14e 11-30 16:31 Test lab: KLBF_QUIET_WAITS no longer offered on RX 6000 (an RX 6900 XT ran 32 % slower with it, Peteero 30/11)
+  - e3e1b12fd 11-30 16:19 Skip intro: the opening logos skipped again when Play starts from a save (VICTORY_SKIP_MOVIES=end with VICTORY_SKI
+  - 3837090f3 11-30 16:16 Performance overlay: bar() for the tests only (the overlay draws with bar_min)
+  - 2a5166cc0 11-30 16:15 Launcher tests: the Auto level's log line matched again (a carriage return lost in an edit); the rail check counts
+  - 0a8d8d8ce 11-30 16:06 Performance overlay: owned by the game window instead of topmost, so it stays shown when another window is clicked
+  - ac0ecf50e 11-30 15:59 Changelog: the launcher back after a mission's game (#348, #350)
+  - 7e2d4c3c5 11-30 15:59 Merge pull request #350 from HandshakeHackin: the launcher comes back after F10 in a mission (#348)
+  - cada3ab94 11-30 15:54 Open Missions on F10 before the first refresh has a timestamp
+  - d07d4ce08 11-30 15:52 Launcher: a new version's Auto keeps frame generation on/off and low latency as the player set them (only the upsc
+  - f2adea828 11-30 15:51 Missions page: opened before the first fetch, it fetches (no error on an empty last-fetch time)
+  - 9848f4d66 11-30 15:49 Launcher: each new version starts on the card's proven Auto (its keys only), the settings before kept as the saved
+  - 7cf796ded 11-30 15:41 Changelog: Choose folder... on the Play page (#344, #345)
+  - 0fd0599e3 11-30 15:41 Merge pull request #345 from HandshakeHackin: choose the game folder directly from Play (#344)
+  - 033100abf 11-30 15:35 Merge branch 'v20-overlay' into v20-outils
+- **leila** (leila):
+  - 6e081bead 11-30 16:31 Update Discord link
+- **leon** (leon):
+  - 8c5d7c5aa 11-30 14:15 Merge pull request #163 from sanchaton/fix/watch-open-alias-order
+  - c239463f2 11-30 11:21 fix(gpu): untell a page's other views before open clears its aliased bit
+- **leonida** (leonida):
+  - a21a62af1 11-30 17:03 Merge pull request #2719 from OreoFR/carry/pr-1406
+  - a4ed26389 11-30 17:02 Merge pull request #2746 from OreoFR/reprise-1837
+  - e324ad55e 11-30 17:02 Merge pull request #2720 from OreoFR/carry/pr-2093
+  - c663c2a85 11-30 17:02 Merge pull request #2724 from OreoFR/carry/pr-282
+  - ca5b392ce 11-30 17:02 Merge pull request #2723 from OreoFR/carry/pr-1994
+  - c38c9e6a4 11-30 17:00 Merge pull request #2634 from fiestorra/diag/pipeline-slow-line-source
+  - 5583b6ac5 11-30 16:59 Merge pull request #2632 from imShangLi/fix/d3d12-gpu-pipeline-bytecode-alignment
+  - ca191f633 11-30 16:59 Merge pull request #2626 from merzleckeier/codex/d3d12-motion-blur-f1
+  - 1cce3c89f 11-30 16:58 Merge pull request #2624 from bobcatchris/fix/d3d12-shader-rdna-legacy-mad
+  - db6c0d0af 11-30 16:58 Merge pull request #2623 from hardly-relevant/feat/d3d12-stall-trace
+  - dc67b173d 11-30 16:57 Merge pull request #2620 from Param-2811/test/group-pack-timing
+  - 3e74b0d7d 11-30 16:47 Merge remote-tracking branch 'origin/main' into push/main-1130
+  - 9602e4bf4 11-30 16:46 Findings: what frame generation shows, the menu's resets, the motion vectors' units
+  - 87061c29a 11-30 16:31 Target dumps: two-channel half floats saved as they are too (the motion vectors' units)
+  - 3ba993d6f 11-30 16:19 Shown frames: the copy goes on the presenter's queue when the swap chain names none
+  - be7690805 11-30 16:12 Merge pull request #2722 from OreoFR/carry/pr-1906
+  - 5399c667e 11-30 16:11 Merge pull request #2721 from OreoFR/carry/pr-1907
+  - daa3f47a9 11-30 16:07 Frame generation: a present whose depth and motion vectors do not join it to the picture before is a reset
+  - 8b6cbb348 11-30 16:07 Shown frames: every table of the native swap chain's interfaces is hooked, and a missed copy says why
+  - 8bd4b2fb9 11-30 15:57 Diagnostics: the frames the swap chain really shows, generated ones too (LEONIDA_CAPTURE_SHOWN=1)
+- **mandy** (mandy/mandy-next):
+  - 39f48b636 11-30 13:29 Mandy's native ray tracing, step 1: the title's bottom levels built on the card's RT hardware (VICTORY_RT_NATIVE)
+  - 67b399a45 11-30 12:50 mandy-next step 2: Mandy's card meters (card time by queue, and the card profiler by pipeline and per draw)
+- **origin** (origin):
+  - c71899d9e 11-30 14:17 play: the 2026-11-30 bench set on by default (CARD_ALL, UAV_FOLD, waits, lazy compare, #3838 copy-back classes)
+  - 1a4c66ca4 11-30 14:16 VICTORY_SEND_BAR off unless set (auto-on cost 7-8% on 16 GB PCs, issue 3965)
+  - 9a427c140 11-30 14:11 No UNIFIED copy-back under HW RT (DXR flicker), panel RT label, port arrange log lines
+  - 09b7e9137 11-30 13:13 Ray_queries field in stack9 test initializers (#3706 merge)
+  - ffdc55faf 11-30 13:09 Merge PR #3706 (dyshay): [GPU][HLE] Hardware ray tracing: DXR 1.1 structures for XboxBvhBuilder and traversal loop
+  - 121d0dc8c 11-30 12:39 hwrt: BLAS memory budget, least recently named out, fence-safe (#3706)
+  - 9046b2b37 11-30 12:39 Merge PR #3894 (eleboucher): Shaders: scalar and dword buffer addresses ignore their two low bits, as the hardware
+  - cfb308eaa 11-30 12:39 Merge PR #3896 (nyxctura): Shaders: run the particle light atlas programs as local waves, not folded (indoor 4-8 f
+  - 309111953 11-30 12:39 Merge PR #3762 (SmallDevBigNothing): Fuse refresh sifting when write watch is kept
+  - d7ff6cb6c 11-30 12:39 Merge PR #3874 (stasadance): Shadow rays without structures are occluded, not lit: no grid of white dots in the sh
+  - ff6f5e64b 11-30 12:39 Merge PR #3844 (CowboyBingus): Shaders: a loop whose trip count the program fixes runs every iteration, past the s
+  - 1d82aac6a 11-30 12:39 Merge PR #3871 (Still-Cam): fix(shader): folded light-atlas lane-mask joins (24/7 interior stall, #3835)
+  - 38c1d10ac 11-30 11:43 Shaders: the particle light atlas programs run as local waves, not folded
+  - 844200e93 11-30 11:18 Shaders: dword scalar and buffer accesses drop the two low address bits, as the console does
+  - 2fb0d44d9 11-30 11:16 gpu: use the texture queue's byte line for slot eviction
+  - 89227c162 11-30 11:16 Merge PR #3818 (stasadance): Copies remember the ranges they took whole: a page part asked for again is not read a
+  - 49af026cd 11-30 11:16 Merge PR #3840 (Yoruiopz): Pin deferred texture flips to the uploaded descriptor
+  - 281c6bae3 11-30 11:16 Merge PR #3850 (duckey-dev): Page-mapping copies: the locks taken once a call (VICTORY_MAP_ONCE, opt-in): worst fr
+  - 0b8719d34 11-30 11:16 Merge PR #3848 (Trillazill): Slot eviction counts the card's use as the texture queue does (#3829)
+  - b2ce68fab 11-30 11:16 gpu(resource): keep every plane in a placed copy target
+- **razda** (razda/feat/rdna1-captured-pass-evidence):
+  - 41b108009 11-30 15:43 Record RDNA1 performance evidence and interrupted run
+  - 72f20abee 11-30 15:41 Streamline agent handoffs and set project context defaults
+  - c32e4af67 11-30 14:42 Fold paired pixel interpolation across same-mask register overwrites
+  - bc4fa3832 11-30 14:28 Supply pixel barycentric weights on triangle fallback pipelines
+  - 60c32be13 11-30 13:21 Preserve signed byte weights in packed dot products with immediates
+  - dbcd550ce 11-30 13:21 Expand guest mesh attributes and execute bounded indirect draws on RDNA1
+  - d9fc7bd87 11-30 13:21 Trace guest allocations and the backing of recorded compute views
+- **razda-src** (razda-src/feat/rdna1-captured-pass-evidence):
+  - 41b108009 11-30 15:43 Record RDNA1 performance evidence and interrupted run
+  - 72f20abee 11-30 15:41 Streamline agent handoffs and set project context defaults
+  - c32e4af67 11-30 14:42 Fold paired pixel interpolation across same-mask register overwrites
+  - bc4fa3832 11-30 14:28 Supply pixel barycentric weights on triangle fallback pipelines
+  - 60c32be13 11-30 13:21 Preserve signed byte weights in packed dot products with immediates
+  - dbcd550ce 11-30 13:21 Expand guest mesh attributes and execute bounded indirect draws on RDNA1
+  - d9fc7bd87 11-30 13:21 Trace guest allocations and the backing of recorded compute views
+- **tn1** (tn1):
+  - c71899d9e 11-30 14:17 play: the 2026-11-30 bench set on by default (CARD_ALL, UAV_FOLD, waits, lazy compare, #3838 copy-back classes)
+  - 1a4c66ca4 11-30 14:16 VICTORY_SEND_BAR off unless set (auto-on cost 7-8% on 16 GB PCs, issue 3965)
+  - 9a427c140 11-30 14:11 No UNIFIED copy-back under HW RT (DXR flicker), panel RT label, port arrange log lines
+  - 09b7e9137 11-30 13:13 Ray_queries field in stack9 test initializers (#3706 merge)
+  - ffdc55faf 11-30 13:09 Merge PR #3706 (dyshay): [GPU][HLE] Hardware ray tracing: DXR 1.1 structures for XboxBvhBuilder and traversal loop
+  - 121d0dc8c 11-30 12:39 hwrt: BLAS memory budget, least recently named out, fence-safe (#3706)
+  - 9046b2b37 11-30 12:39 Merge PR #3894 (eleboucher): Shaders: scalar and dword buffer addresses ignore their two low bits, as the hardware
+  - cfb308eaa 11-30 12:39 Merge PR #3896 (nyxctura): Shaders: run the particle light atlas programs as local waves, not folded (indoor 4-8 f
+  - 309111953 11-30 12:39 Merge PR #3762 (SmallDevBigNothing): Fuse refresh sifting when write watch is kept
+  - d7ff6cb6c 11-30 12:39 Merge PR #3874 (stasadance): Shadow rays without structures are occluded, not lit: no grid of white dots in the sh
+  - ff6f5e64b 11-30 12:39 Merge PR #3844 (CowboyBingus): Shaders: a loop whose trip count the program fixes runs every iteration, past the s
+  - 1d82aac6a 11-30 12:39 Merge PR #3871 (Still-Cam): fix(shader): folded light-atlas lane-mask joins (24/7 interior stall, #3835)
+  - 38c1d10ac 11-30 11:43 Shaders: the particle light atlas programs run as local waves, not folded
+  - 844200e93 11-30 11:18 Shaders: dword scalar and buffer accesses drop the two low address bits, as the console does
+  - 2fb0d44d9 11-30 11:16 gpu: use the texture queue's byte line for slot eviction
+  - 89227c162 11-30 11:16 Merge PR #3818 (stasadance): Copies remember the ranges they took whole: a page part asked for again is not read a
+  - 49af026cd 11-30 11:16 Merge PR #3840 (Yoruiopz): Pin deferred texture flips to the uploaded descriptor
+  - 281c6bae3 11-30 11:16 Merge PR #3850 (duckey-dev): Page-mapping copies: the locks taken once a call (VICTORY_MAP_ONCE, opt-in): worst fr
+  - 0b8719d34 11-30 11:16 Merge PR #3848 (Trillazill): Slot eviction counts the card's use as the texture queue does (#3829)
+  - b2ce68fab 11-30 11:16 gpu(resource): keep every plane in a placed copy target
+- **tuff** (tuff):
+  - 1a55a8f89 11-30 12:20 Remove Swave mod menu and trainer hooks (replaced by Z-ROX)
+- **xmem** (xmem):
+  - baf04686e 11-30 16:52 merge #17: rdna 2 reaches the world, refused pipelines skipped by name, stand-ins remade
+  - 65a32a8b4 11-30 16:52 refused pipelines tracked by name, stand-ins always remade
+  - b0bc827b7 11-30 16:36 merge #29: bounds per dword so faces stop tearing, translator 10
+  - 90338ca28 11-30 15:23 hw rt
+  - 245c4a7ba 11-30 13:55 shader: clamp record constant loads per dword
+  - d9b983dc3 11-30 03:50 descriptor: remake a stand-in view instead of copying it out of the shader-visible heap (VICTORY_STAND_IN_REMAKE)
+  - 6c1d053ff 11-30 03:44 warm: pipelines the host refuses do not count as missing
+- **zortos293_XSEmu** (zortos293_XSEmu):
+  - ad5673003 11-30 14:29 launcher: the saves-page test clicks its row, and the gate tests take turns (#124)
+  - f4d1c1aaf 11-30 12:21 xcl: the used-pipeline test does not race a build-ahead worker

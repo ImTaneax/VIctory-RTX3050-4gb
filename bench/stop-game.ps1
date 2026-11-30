@@ -1,7 +1,7 @@
 # Stops the game and only the launcher shells of our own start scripts (their command line names
 # start-ab.ps1 or start-fg2.ps1), then waits until the log is free again: a launcher that still
 # writes fg2.log makes the next start fail ("used by another process").
-$log = 'C:\VIctory\logs\bench\fg2.log'
+$log = 'C:\Users\User\Documents\Codex\2026-11-27\victory-lowend\bench\fg2.log'
 Get-Process victory -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
     Where-Object { $_.CommandLine -match 'start-ab\.ps1|start-fg2\.ps1' -and $_.ProcessId -ne $PID } |

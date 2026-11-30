@@ -191,18 +191,32 @@ pub(super) fn copies(line: &Line) -> Vec<Writer> {
 /// Whether `runs` refresh another host copy of a destination in `copies`,
 /// or read it in a step that flights are not waited for otherwise
 /// (`Step::Host`): that reads title memory, where the copy is not yet.
+/// Of [`copied_read`]'s yes: a refresh of another host copy of the copy's
+/// destination, a refresh where the copy has no host copy of its own, a
+/// read on the CPU, a plane.
+pub(crate) static COPIED_READ_BY: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+
 pub(super) fn copied_read(copies: &[Writer], runs: &[&HostList]) -> bool {
     if copies.is_empty() {
         return false;
     }
     runs.iter().any(|list| {
-        list.deferred().copies.iter().any(|step| match step {
-            Step::Refresh(shadow, at, len) => copies
-                .iter()
-                .any(|w| w.from < *at + *len && *at < w.to && w.shadow.as_ref().is_none_or(|s| !Arc::ptr_eq(s, shadow))),
-            Step::Host(_, (from, to)) => copies.iter().any(|w| w.from < *to && *from < w.to),
-            Step::Plane((at, len), _) => copies.iter().any(|w| w.from < at.saturating_add(*len) && *at < w.to),
-            _ => false,
+        list.deferred().copies.iter().any(|step| {
+            let (met, kind) = match step {
+                Step::Refresh(shadow, at, len) => (
+                    copies
+                        .iter()
+                        .any(|w| w.from < *at + *len && *at < w.to && w.shadow.as_ref().is_none_or(|s| !Arc::ptr_eq(s, shadow))),
+                    if copies.iter().any(|w| w.from < *at + *len && *at < w.to && w.shadow.is_none()) { 1 } else { 0 },
+                ),
+                Step::Host(_, (from, to)) => (copies.iter().any(|w| w.from < *to && *from < w.to), 2),
+                Step::Plane((at, len), _) => (copies.iter().any(|w| w.from < at.saturating_add(*len) && *at < w.to), 3),
+                _ => (false, 0),
+            };
+            if met {
+                COPIED_READ_BY[kind].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            }
+            met
         })
     })
 }

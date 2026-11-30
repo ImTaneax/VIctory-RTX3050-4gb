@@ -1930,6 +1930,7 @@ impl HostHeap {
         let mut textures = self.textures.lock().unwrap_or_else(|e| e.into_inner());
         for &slot in &slots {
             textures.changed(slot, frame, frame + 1);
+            self.in_queue.put(slot);
         }
         STALE[3].fetch_add(slots.len() as u64, Relaxed);
         slots.len()
@@ -1955,6 +1956,7 @@ impl HostHeap {
         let mut textures = self.textures.lock().unwrap_or_else(|e| e.into_inner());
         for &slot in &slots {
             textures.changed(slot, frame, frame + 1);
+            self.in_queue.put(slot);
         }
         slots.len()
     }
@@ -2016,6 +2018,7 @@ impl HostHeap {
         slots.retain(|slot| textures.slots.get(slot).is_none_or(|w| w.mapped > 0 || w.checked.2 != 0));
         for &slot in &slots {
             textures.changed(slot, frame, frame);
+            self.in_queue.put(slot);
         }
         slots.len()
     }
@@ -2044,6 +2047,7 @@ impl HostHeap {
         }
         for &slot in &slots {
             textures.changed(slot, frame, frame + PAGE_WRITE_AFTER);
+            self.in_queue.put(slot);
         }
         [held, slots.len(), slots.len()]
     }
@@ -2126,6 +2130,7 @@ impl HostHeap {
         let mut textures = self.textures.lock().unwrap_or_else(|e| e.into_inner());
         for &slot in &slots {
             textures.changed(slot, frame, frame + 1);
+            self.in_queue.put(slot);
         }
         crate::tiles::STATS[10].fetch_add(slots.len() as u64, std::sync::atomic::Ordering::Relaxed);
         slots.len()
@@ -2617,7 +2622,14 @@ impl HostHeap {
         // Once per slot and frame: tables are read by every draw.
         if old != now | TABLED_READ {
             stamp.store(now | TABLED_READ, Relaxed);
-            if tabled_out() {
+            // `VICTORY_TABLED_BITS` (on): a slot never put in the queue (its
+            // bit in `in_queue` clear) has nothing to take out, and no wait
+            // for the queue's lock, which the heap sync's threads note every
+            // texture slot under: once a frame for every texture slot a
+            // draw's table reads.
+            if tabled_out()
+                && !(crate::toggled!("VICTORY_TABLED_BITS") && slot_bits() && !self.in_queue.remove(index))
+            {
                 let mut textures = self.textures.lock().unwrap_or_else(|e| e.into_inner());
                 if textures.slots.remove(&index).is_some() {
                     TABLED_WRITES[1].fetch_add(1, Relaxed);

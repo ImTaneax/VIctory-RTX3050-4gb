@@ -4031,6 +4031,11 @@ fn late_line(frames: f64) {
         return;
     }
     let s: Vec<f64> = LATE_STATS.iter().map(|s| s.swap(0, Ordering::Relaxed) as f64 / frames).collect();
+    let by = [0, 1, 2, 3].map(|i| card_steps::COPIED_READ_BY[i].swap(0, Ordering::Relaxed));
+    tracing::info!(
+        "a copy done on the card read before it landed, since the last line: by a refresh of another host copy {}, a refresh where the copy keeps none {}, a read on the CPU {}, a plane {}",
+        by[0], by[1], by[2], by[3]
+    );
     tracing::info!(
         "submissions sent ahead per frame: {:.1} in {:.1} settles ({:.1} flights each time), {:.1} ms waiting for the card in them; \
          settled for: a synchronous submission or present {:.1}, the card had run them {:.1}, a wait for a memory value {:.1}, \
@@ -6268,8 +6273,8 @@ impl Host {
         }
         // The card's split times (`VICTORY_GPU_SPLIT=1`): stamps ahead, after
         // the runs' lists and behind; only for a submission sent ahead.
-        let split = if late { gpusplit::take(self) } else { None };
-        if let Some((_, [ahead, middle, behind])) = &split {
+        let gpu_split = if late { gpusplit::take(self) } else { None };
+        if let Some((_, [ahead, middle, behind])) = &gpu_split {
             lists.insert(runs_end, Some(middle.clone()));
             lists.insert(0, Some(ahead.clone()));
             lists.push(Some(behind.clone()));
@@ -6317,7 +6322,7 @@ impl Host {
                 }
                 self.queue.Signal(&self.fence, *submitted)
             };
-            if let Some((at, _)) = &split {
+            if let Some((at, _)) = &gpu_split {
                 gpusplit::sent(*at, *submitted);
             }
             awake::sent(&self.device);
