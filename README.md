@@ -16,6 +16,16 @@ Built on the RTX 3050 laptop fork by snre-fluar, with parts ported from VIctory-
 
 Started by a launcher (`victory.exe run <game exe> --execute`, no script), it now uses the same settings our measurements were made with: the Series S profile, DLSS Balanced, the picture fixes (NaN scrub, enough descriptor slots, ray-tracing work left out) and the 4-6 GB VRAM limits when it finds such a card. The first start also builds the index of precompiled shader programs by itself (about a second; without it heads and faces were missing). A launcher or you can still set any `VICTORY_*` variable or pass `--console series-x`; `VICTORY_DEFAULTS=0` turns the built-in settings off.
 
+**Check that you run this build:** the first lines of victory.exe's output say
+
+```
+victory        0.1.0 (victory.exe SHA-256 <same as on the release page>)
+settings       70 of the measured defaults applied (<your card>, ...)
+console        Xbox Series S
+```
+
+If `settings` is missing or it says `Xbox Series X`, an older victory.exe was started (or your launcher sets its own options). Cards without DLSS (GTX, AMD) get the game's own upscaler instead (at half size on 4-6 GB). A line `memory WARNING` means the pagefile is too small: set it to "System managed".
+
 You need your own copy of the game; nothing of the game is here. Made for NVIDIA cards (RTX 3050 Laptop 4 GB is the test machine).
 
 ## First start: translate the shaders first (or expect 1 fps for a while)

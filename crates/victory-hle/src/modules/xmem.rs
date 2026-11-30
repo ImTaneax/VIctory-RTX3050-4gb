@@ -1361,6 +1361,37 @@ fn map_stats(began: std::time::Instant) {
     }
     *last = Some(std::time::Instant::now());
     let [one, one_ns, all, all_ns] = [0, 1, 2, 3].map(|i| MAP_STATS[i].swap(0, Ordering::Relaxed));
+    // Beside the mapping time, the memory pressure it may wait behind (the
+    // kernel trims and faults pages under the address-space lock the map
+    // and unmap calls take): our private bytes and working set, the page
+    // faults since the last line, the system's free physical memory.
+    {
+        let mut counters = PROCESS_MEMORY_COUNTERS { cb: size_of::<PROCESS_MEMORY_COUNTERS>() as u32, ..Default::default() };
+        // SAFETY: our own process and a sized structure.
+        unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut counters, counters.cb) };
+        let mut perf = PERFORMANCE_INFORMATION { cb: size_of::<PERFORMANCE_INFORMATION>() as u32, ..Default::default() };
+        // SAFETY: a sized structure.
+        unsafe { K32GetPerformanceInfo(&mut perf, perf.cb) };
+        static LINES: AtomicU64 = AtomicU64::new(0);
+        // Half a second or more on the calling thread: only when asked.
+        static CENSUS: LazyLock<bool> = LazyLock::new(|| std::env::var_os("VICTORY_CENSUS").is_some_and(|v| v == "1"));
+        if *CENSUS && LINES.fetch_add(1, Ordering::Relaxed) % 6 == 5 {
+            address_space_census();
+        }
+        static FAULTS: AtomicU64 = AtomicU64::new(0);
+        let faults = counters.PageFaultCount as u64;
+        let before = FAULTS.swap(faults, Ordering::Relaxed);
+        tracing::info!(
+            "memory beside the page mappings: private {:.2} GB, working set {:.2} GB, {} page faults since the last line, {:.2} GB physical free of {:.1}, commit {:.1} of {:.1} GB",
+            counters.PagefileUsage as f64 / 1e9,
+            counters.WorkingSetSize as f64 / 1e9,
+            faults.saturating_sub(before),
+            (perf.PhysicalAvailable * perf.PageSize) as f64 / 1e9,
+            (perf.PhysicalTotal * perf.PageSize) as f64 / 1e9,
+            (perf.CommitTotal * perf.PageSize) as f64 / 1e9,
+            (perf.CommitLimit * perf.PageSize) as f64 / 1e9,
+        );
+    }
     tracing::info!(
         "page-mapping copies since the last line: {all} calls in {:.1} ms, of them {one} a range at a time in {:.1} ms (VICTORY_MAP_HELD: the locks once a call); all mapping: map calls {:.1} ms, notes after {:.1} ms, unmap calls {:.1} ms, notes before {:.1} ms",
         all_ns as f64 / 1e6,
@@ -1369,6 +1400,99 @@ fn map_stats(began: std::time::Instant) {
         MAP_SPLIT[1].swap(0, Ordering::Relaxed) as f64 / 1e6,
         MAP_SPLIT[2].swap(0, Ordering::Relaxed) as f64 / 1e6,
         MAP_SPLIT[3].swap(0, Ordering::Relaxed) as f64 / 1e6
+    );
+}
+
+/// Where the process's committed memory is (once a minute, beside the
+/// memory line): committed bytes by kind (private, mapped views, images) and
+/// the ten largest allocations by committed bytes, with their protection,
+/// to tell the title's memory from ours and the driver's.
+fn address_space_census() {
+    use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_IMAGE, MEM_MAPPED, MEM_PRIVATE};
+    let began = std::time::Instant::now();
+    let mut by_kind = [0u64; 3];
+    let mut allocations: HashMap<usize, (u64, u32, u32, u32)> = HashMap::new();
+    let mut at = 0usize;
+    let mut regions = 0u64;
+    loop {
+        let mut info = MEMORY_BASIC_INFORMATION::default();
+        // SAFETY: our own process; a sized structure.
+        let n = unsafe { VirtualQueryEx(GetCurrentProcess(), at as *const c_void, &mut info, size_of::<MEMORY_BASIC_INFORMATION>()) };
+        if n == 0 {
+            break;
+        }
+        regions += 1;
+        if info.State == MEM_COMMIT {
+            let size = info.RegionSize as u64;
+            let kind = match info.Type {
+                MEM_PRIVATE => 0,
+                MEM_MAPPED => 1,
+                MEM_IMAGE => 2,
+                _ => 0,
+            };
+            by_kind[kind] += size;
+            let e = allocations.entry(info.AllocationBase as usize).or_insert((0, info.AllocationProtect, info.Type, 0));
+            e.0 += size;
+            e.3 += 1;
+        }
+        let next = (info.BaseAddress as usize).saturating_add(info.RegionSize);
+        if next <= at {
+            break;
+        }
+        at = next;
+    }
+    let mut largest: Vec<_> = allocations.into_iter().collect();
+    largest.sort_by_key(|a| std::cmp::Reverse(a.1.0));
+    let top: Vec<String> = largest
+        .iter()
+        .take(10)
+        .map(|(base, (bytes, protect, kind, n))| {
+            format!("{base:#x} {:.0} MB {} prot {protect:#x} ({n} regions)", *bytes as f64 / 1e6, match *kind {
+                MEM_PRIVATE => "private",
+                MEM_MAPPED => "mapped",
+                _ => "image",
+            })
+        })
+        .collect();
+    let gb = |b: u64| b as f64 / 1e9;
+    // Private allocations by size: many small ones are heaps, a few huge ones
+    // the title's or a driver's.
+    let mut buckets = [0u64; 4];
+    // Of the 1-64 MB private ones: how many of each size (to the MB) and
+    // protection, the most bytes first (an allocator's segments have one).
+    let mut sizes: HashMap<(u64, u32), (u64, u64)> = HashMap::new();
+    for (_, (bytes, protect, kind, _)) in &largest {
+        if *kind == MEM_PRIVATE && (0x10_0000..0x400_0000).contains(bytes) {
+            let e = sizes.entry((bytes >> 20, *protect)).or_default();
+            e.0 += 1;
+            e.1 += bytes;
+        }
+    }
+    let mut sizes: Vec<_> = sizes.into_iter().collect();
+    sizes.sort_by_key(|s| std::cmp::Reverse(s.1.1));
+    let sizes: Vec<String> = sizes.iter().take(8).map(|((mb, p), (n, b))| format!("{n} x {mb} MB prot {p:#x} = {:.2} GB", *b as f64 / 1e9)).collect();
+    tracing::info!("address space census, private allocations of 1-64 MB by size: {}", sizes.join("; "));
+    for (_, (bytes, _, kind, _)) in &largest {
+        if *kind == MEM_PRIVATE {
+            buckets[match *bytes {
+                0..=0xF_FFFF => 0,
+                0x10_0000..=0x3FF_FFFF => 1,
+                0x400_0000..=0x3FFF_FFFF => 2,
+                _ => 3,
+            }] += bytes;
+        }
+    }
+    tracing::info!(
+        "address space census: committed private {:.2} GB (in allocations under 1 MB {:.2}, 1-64 MB {:.2}, 64 MB-1 GB {:.2}, over 1 GB {:.2}), mapped views {:.2} GB, images {:.2} GB; {regions} regions, {:.0} ms; largest: {}",
+        gb(by_kind[0]),
+        gb(buckets[0]),
+        gb(buckets[1]),
+        gb(buckets[2]),
+        gb(buckets[3]),
+        gb(by_kind[1]),
+        gb(by_kind[2]),
+        began.elapsed().as_secs_f64() * 1e3,
+        top.join("; ")
     );
 }
 

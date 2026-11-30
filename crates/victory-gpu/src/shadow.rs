@@ -3668,6 +3668,19 @@ impl Shadow {
             note_stale(0);
             return true;
         }
+        // `VICTORY_MERGE_CARD_COPIES` (on; `=0` or off in a `VICTORY_AB`
+        // phase): a copy in the card's memory is settled instead of merged
+        // under the flights' writes. After leonida b1ef6eac3 and
+        // voidopcode/vilocity ccb27fd (GPL-3.0): in walks with every frame
+        // looked at, this merge tore moving cars and people into big flat
+        // triangles for single frames (3 of 1,322 frames merged, 0 of 1,032
+        // settled), the merge into copies in the PC's memory did not; it made
+        // a frame 16 ms shorter there. Here: a stretched dark streak over the
+        // player's face near the camera, seen once (bench/nightlog.md 18:55
+        // 30.11.).
+        if self.card.is_some() && !crate::toggled!("VICTORY_MERGE_CARD_COPIES") {
+            return true;
+        }
         // The declared ranges overlap (views of the title's whole heap from
         // dozens of offsets): as one range each page is asked about and
         // compared once. Every byte of it is in a declared range, and of a
