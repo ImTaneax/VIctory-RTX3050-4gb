@@ -8,6 +8,17 @@ An NVIDIA 4 GB VRAM / 16 GB RAM laptop-tuned fork of [VIctory](https://github.co
 
 Built on the RTX 3050 laptop fork by snre-fluar, with parts ported from VIctory-NVIDIA (trustno1-coder), Whiplash-NVIDIA, foxhound, Dathinel, TUFF and other public forks (credited in `docs/FORKS.md` and `bench/nightlog.md`). Every change here was measured walking through the world on an RTX 3050 Laptop 4 GB / i5-12450H / 16 GB RAM; the log of what helped and what did not is `bench/nightlog.md`. Start scripts name `C:\Games\GTA6\game_scarlett_master.exe`: point them at your own copy.
 
+## First start: translate the shaders first (or expect 1 fps for a while)
+
+On the first start the game's tens of thousands of shaders are translated while it runs: a black or frozen window, 1-2 fps and the CPU near 100 % for many minutes are normal then, not the frame rate you will get. Translate them once before playing:
+
+```powershell
+$env:VICTORY_HOST_WAVE = "32"   # NVIDIA cards
+targeteleaseictory.exe shaders "C:\Games\GTA6\game_scarlett_master.exe"
+```
+
+This fills the shader cache and the index of precompiled programs (takes a while, once). Also needed: 16 GB RAM, the game and the pagefile on an SSD (a hard disk stutters badly while the world streams), and few other programs open.
+
 ## Measured on this hardware
 
 | Part | Value |
