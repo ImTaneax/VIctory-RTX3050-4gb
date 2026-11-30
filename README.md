@@ -34,10 +34,10 @@ On the first start the game's tens of thousands of shaders are translated while 
 
 ```powershell
 $env:VICTORY_HOST_WAVE = "32"   # NVIDIA cards
-.\target\release\victory.exe shaders "C:\Games\GTA6\game_scarlett_master.exe"
+.\target\release\victory.exe shaders "C:\Games\GTA6"
 ```
 
-This fills the shader cache and the index of precompiled programs (takes a while, once). Also needed: 16 GB RAM, the game and the pagefile on an SSD (a hard disk stutters badly while the world streams), and few other programs open.
+Give it the game **folder**, not the .exe: with the .exe only the few shaders inside the .exe are translated (15 instead of about 25,800). This fills the shader cache and the index of precompiled programs (about 3 minutes on a 6-core CPU, once per update of victory.exe). Also needed: 16 GB RAM, the game and the pagefile on an SSD (a hard disk stutters badly while the world streams), and few other programs open.
 
 ## Measured on this hardware
 
