@@ -8,6 +8,14 @@ An NVIDIA 4 GB VRAM / 16 GB RAM laptop-tuned fork of [VIctory](https://github.co
 
 Built on the RTX 3050 laptop fork by snre-fluar, with parts ported from VIctory-NVIDIA (trustno1-coder), Whiplash-NVIDIA, foxhound, Dathinel, TUFF and other public forks (credited in `docs/FORKS.md` and `bench/nightlog.md`). Every change here was measured walking through the world on an RTX 3050 Laptop 4 GB / i5-12450H / 16 GB RAM; the log of what helped and what did not is `bench/nightlog.md`. Start scripts name `C:\Games\GTA6\game_scarlett_master.exe`: point them at your own copy.
 
+## Just want to try it? (no building)
+
+1. Download `victory.exe` from the [latest release](https://github.com/ImTaneax/VIctory-RTX3050-4gb/releases/latest).
+2. Use it with a launcher that takes a VIctory build, for example **XSEmu** (add it as a runner) or the **FurrVI launcher** (add this repository as a custom build; it builds it for you). Or put it next to your other VIctory build and start it the same way.
+3. Run the launcher's shader warm-up / pre-cache once (it calls `victory.exe warm <game folder>` or `preload <game folder>`), then play.
+
+You need your own copy of the game; nothing of the game is here. Made for NVIDIA cards (RTX 3050 Laptop 4 GB is the test machine).
+
 ## First start: translate the shaders first (or expect 1 fps for a while)
 
 On the first start the game's tens of thousands of shaders are translated while it runs: a black or frozen window, 1-2 fps and the CPU near 100 % for many minutes are normal then, not the frame rate you will get. Translate them once before playing:
@@ -44,6 +52,8 @@ What changed it (each measured, most in A/B runs inside one session; `bench/nigh
 - Loose windows reuse a larger window that already holds the memory: duplicated copies ~320 -> ~160 MB.
 - A texture slot a draw reads through a table takes the texture queue's lock only when it is queued (`VICTORY_TABLED_BITS`; also fixes queue bits the remap paths never set): 4 of 6 A/B pairs faster, mean -7 ms a frame.
 - Diagnostics build compiles again (`cargo build --profile diag -p victory --features diagnostics`); it names what the submitting thread waits for (the longest stalls: buffer copies done on the card whose destination a later step reads on the CPU).
+- Page-mapping copies (the world streaming in) take their locks once a call: 20-24 % less time on the title thread that does them (`VICTORY_MAP_HELD`).
+- Launchers: `warm <game folder>` and `preload <game folder>` work (XSEmu's warm-up failed before).
 - At most 4 of the title's submissions are prepared as one (was 16, `VICTORY_JOIN_FEWER`): joined parts are reported done only when the last has run, and a thread timeline showed the title polling up to 81 ms a frame for that. Two A/B walks: 5 of 6 comparable pairs faster, up to 238 -> 172 ms a frame.
 - The landing thread tells the title as soon as the work ahead of its signal has landed, instead of after everything the card finished (`VICTORY_RELAY_EACH`): two A/B walks, 5 of 6 comparable pairs faster, mean -8 ms a frame.
 - The title may run three frames ahead of the card instead of two (`VICTORY_SUBMIT_FRAMES`, now 3 by default): two A/B walks faster in most comparable pairs, up to 147 -> 119 ms a frame.

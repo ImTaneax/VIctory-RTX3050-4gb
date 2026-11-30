@@ -1,0 +1,769 @@
+4 frames in 421.2 ms (105.3 ms a frame); 65234 events
+
+frame of 0.1 ms, present on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1): the chain it came out of, by cause
+     0.05 ms  outside our spans on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.05 ms  the title's frame wait
+     0.02 ms  a wait nobody seen here ended (Sleep)
+     0.01 ms  the title's ExecuteCommandLists
+
+frame of 130.4 ms, present on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1): the chain it came out of, by cause
+    78.59 ms  outside our spans on 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    20.73 ms  a wait nobody seen here ended (Sleep)
+     7.18 ms  outside our spans on 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.99 ms  outside our spans on 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.79 ms  outside our spans on 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.70 ms  outside our spans on 8144 "title-main"
+     2.70 ms  woken, not running yet
+     2.65 ms  outside our spans on 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.99 ms  the heap pass: textures
+     1.85 ms  the heaps' records, for a submission
+     1.48 ms  outside our spans on 19512 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.16 ms  outside our spans on 20684 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.08 ms  a fault looked at
+     1.06 ms  outside our spans on 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.86 ms  a landing's job
+     0.14 ms  a long list call
+     0.09 ms  kernel: VirtualProtect
+     0.09 ms  landing: spread over threads
+     0.06 ms  recording: inside our list calls
+     0.04 ms  outside our spans on 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.03 ms  closing a host list
+     0.03 ms  outside our spans on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.03 ms  outside our spans on 22212 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.02 ms  resetting a host list
+
+frame of 113.2 ms, present on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1): the chain it came out of, by cause
+    91.06 ms  the card running submissions
+    13.89 ms  outside our spans on 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.51 ms  a landing's job
+     1.29 ms  landing: read-backs, telling the title
+     1.25 ms  woken, not running yet
+     1.18 ms  outside our spans on 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.91 ms  the card between submissions
+     0.26 ms  landing: fetching pieces
+     0.15 ms  landing: copies in the card's memory
+     0.12 ms  landing: merging fetched pieces
+     0.10 ms  landing: looking through copies, beside the fetch
+     0.09 ms  outside our spans on 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.06 ms  the card's copy queue
+     0.06 ms  the card was done, the wait not over yet
+     0.05 ms  outside our spans on 7060 "victory-relay"
+     0.03 ms  kernel: VirtualAlloc
+     0.03 ms  outside our spans on 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.03 ms  landing: the rest
+     0.02 ms  a wait nobody seen here ended (Sleep)
+     0.02 ms  outside our spans on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.01 ms  landing: copies in the PC's memory
+     0.01 ms  landing: what is to be looked through
+     0.01 ms  landing: ranges done with
+     0.01 ms  the title's ExecuteCommandLists
+
+frame of 177.5 ms, present on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1): the chain it came out of, by cause
+    99.77 ms  outside our spans on 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.47 ms  a wait nobody seen here ended (Sleep)
+     7.41 ms  outside our spans on 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.26 ms  outside our spans on 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.21 ms  woken, not running yet
+     3.13 ms  outside our spans on 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.56 ms  a landing's job
+     1.46 ms  outside our spans on 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.21 ms  outside our spans on 19512 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.65 ms  a long list call
+     0.64 ms  outside our spans on 704 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.54 ms  a fault looked at
+     0.52 ms  outside our spans on 14832 "victory-list-3"
+     0.39 ms  outside our spans on 20684 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.31 ms  closing a host list
+     0.26 ms  outside our spans on 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.22 ms  outside our spans on 14604 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.18 ms  outside our spans on 8144 "title-main"
+     0.11 ms  resetting a host list
+     0.09 ms  outside our spans on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.05 ms  outside our spans on 6272 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.03 ms  recording: inside our list calls
+     0.02 ms  the title's list Reset
+     0.01 ms  the heap pass: textures
+
+the chain back through all frames, per frame, by cause
+    53.03 ms  the card running submissions
+    25.27 ms  outside our spans on 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    13.18 ms  a wait nobody seen here ended (Sleep)
+     5.33 ms  outside our spans on 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.53 ms  woken, not running yet
+     1.02 ms  a landing's job
+     0.82 ms  outside our spans on 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.80 ms  outside our spans on 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.71 ms  a texture's refresh
+     0.46 ms  submit: the lists' steps
+     0.39 ms  the card between submissions
+     0.36 ms  outside our spans on 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.32 ms  landing: read-backs, telling the title
+     0.30 ms  outside our spans on 19512 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.19 ms  submit: copies in the card's memory
+     0.16 ms  a long list call
+     0.16 ms  outside our spans on 704 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.14 ms  a fault looked at
+     0.13 ms  outside our spans on 14832 "victory-list-3"
+     0.10 ms  outside our spans on 20684 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.08 ms  copies in the card's memory: the list
+     0.08 ms  closing a host list
+     0.07 ms  outside our spans on 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.07 ms  landing: fetching pieces
+     0.06 ms  a job for another thread
+     0.06 ms  outside our spans on 14604 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.06 ms  ExecuteCommandLists
+     0.05 ms  work spread over threads
+     0.05 ms  copies in the card's memory: taken
+     0.05 ms  outside our spans on 8144 "title-main"
+     0.04 ms  landing: copies in the card's memory
+     0.03 ms  landing: merging fetched pieces
+     0.03 ms  resetting a host list
+     0.03 ms  landing: looking through copies, beside the fetch
+     0.02 ms  outside our spans on 10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.02 ms  the card's copy queue
+     0.02 ms  a copy's refresh
+     0.02 ms  the card was done, the wait not over yet
+     0.01 ms  outside our spans on 7060 "victory-relay"
+     0.01 ms  outside our spans on 6272 (victory-image-b99f876b74d4a77f+0x2215ea1)
+
+by thread, per frame
+    53.44 ms  the card
+    38.45 ms  8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     5.35 ms  20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     1.29 ms  18632 "victory-records-5"
+     1.25 ms  8392 "victory-wide-1"
+     0.93 ms  10344 "victory-submit"
+     0.84 ms  20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.81 ms  10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.60 ms  14832 "victory-list-3"
+     0.54 ms  7060 "victory-relay"
+     0.50 ms  21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.45 ms  19512 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.27 ms  10640 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.17 ms  704 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.10 ms  20684 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.10 ms  8144 "title-main"
+     0.07 ms  14604 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.07 ms  17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.02 ms  7084 "victory-aside"
+     0.02 ms  14868 "victory-views-3"
+     0.01 ms  20356 "victory-wide-0"
+     0.01 ms  6272 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     0.01 ms  13824 "victory-list-2"
+     0.01 ms  5612 "victory-list-1"
+     0.01 ms  15764 "victory-views-1"
+
+that chain, oldest first (parts under 0.15 ms left out; ms since the first present)
+      0.00 +  0.18  10344 "victory-submit"           submit: the lists' steps
+      0.18 +  0.47  10344 "victory-submit"           submit: the lists' steps
+      0.67 +  0.18  10344 "victory-submit"           submit: the lists' steps
+      0.92 +  0.68  10344 "victory-submit"           submit: the lists' steps
+      1.61 +  0.34  10344 "victory-submit"           submit: the lists' steps
+      2.09 +  2.84  8392 "victory-wide-1"            a texture's refresh
+      5.19 +  1.82  8392 "victory-wide-1"            woken, not running yet
+      7.02 +  0.19  8392 "victory-wide-1"            a job for another thread
+      7.24 +  0.65  10344 "victory-submit"           submit: copies in the card's memory
+      7.90 +  0.18  10344 "victory-submit"           copies in the card's memory: taken
+      8.08 +  0.33  10344 "victory-submit"           copies in the card's memory: the list
+      8.55 +  0.22  10344 "victory-submit"           ExecuteCommandLists
+      8.77 + 28.55  the card                         the card running submissions
+     37.34 + 43.96  the card                         the card running submissions
+     81.32 +  1.30  the card                         the card running submissions
+     82.64 + 10.81  the card                         the card running submissions
+     93.46 +  2.48  the card                         the card running submissions
+     96.05 +  1.92  the card                         the card running submissions
+     97.96 +  0.26  the card                         the card between submissions
+     98.22 +  5.88  the card                         the card running submissions
+    104.28 +  0.24  the card                         the card running submissions
+    104.74 +  2.85  the card                         the card running submissions
+    107.62 +  1.32  the card                         the card running submissions
+    108.93 +  0.17  the card                         the card between submissions
+    109.10 + 46.10  the card                         the card running submissions
+    155.22 +  0.87  the card                         the card running submissions
+    156.24 +  1.05  the card                         the card running submissions
+    157.29 +  0.17  the card                         the card between submissions
+    157.46 +  1.28  the card                         the card running submissions
+    158.76 +  1.62  the card                         the card running submissions
+    160.39 +  0.59  the card                         the card running submissions
+    161.03 +  1.32  the card                         the card running submissions
+    162.37 +  0.70  the card                         the card running submissions
+    163.17 + 30.66  the card                         the card running submissions
+    193.85 +  2.38  the card                         the card running submissions
+    196.24 +  0.29  the card                         the card running submissions
+    196.55 + 12.02  the card                         the card running submissions
+    208.59 +  2.52  the card                         the card running submissions
+    211.27 +  2.28  the card                         the card running submissions
+    213.55 +  0.22  the card                         the card between submissions
+    213.77 +  8.72  the card                         the card running submissions
+    222.69 +  0.17  7060 "victory-relay"             landing: fetching pieces
+    223.12 +  0.21  7060 "victory-relay"             landing: read-backs, telling the title
+    223.57 +  0.32  7060 "victory-relay"             landing: read-backs, telling the title
+    223.93 +  0.76  7060 "victory-relay"             landing: read-backs, telling the title
+    224.69 +  0.89  18632 "victory-records-5"        woken, not running yet
+    225.58 +  2.45  18632 "victory-records-5"        a landing's job
+    228.24 + 13.89  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    242.15 +  1.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    244.85 +  0.40  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    246.22 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    247.41 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    248.42 +  2.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    251.02 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    251.82 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    252.04 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    252.30 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    252.57 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    252.81 +  0.61  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    253.50 +  0.23  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    253.75 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    254.01 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    254.28 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    254.60 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    254.88 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    256.42 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    257.16 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    257.69 +  1.10  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    259.08 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    259.36 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    259.64 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    260.18 +  0.36  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    260.55 +  0.40  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    260.99 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    261.94 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    262.20 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    262.89 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    263.07 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    264.25 +  0.23  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    264.88 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    265.05 +  0.29  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    265.35 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    265.62 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    266.27 +  0.22  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    266.50 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    266.79 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    267.17 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    267.42 +  0.21  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    267.64 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    268.00 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    268.18 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    268.45 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    268.73 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    269.08 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    269.28 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    269.55 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    271.21 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    271.77 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    273.14 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    273.66 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    274.10 +  0.21  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    274.33 +  0.51  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    274.84 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    275.02 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    275.27 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    275.72 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    278.30 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    278.69 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    279.75 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    281.08 +  0.30  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    281.39 +  0.54  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    282.76 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    283.05 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    284.40 +  0.36  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    285.07 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    285.34 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    285.61 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    286.18 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    286.43 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    286.69 +  0.30  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    287.00 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    287.33 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    287.62 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    287.90 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    288.17 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    288.73 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    289.04 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    289.27 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    289.54 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    289.82 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    293.66 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    294.25 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    294.49 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    294.99 +  0.51  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    295.57 +  0.38  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    298.06 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    299.95 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    300.23 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    301.14 +  0.31  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    301.63 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    302.10 +  0.31  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    302.73 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    303.73 +  0.37  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    304.13 +  0.62  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    304.84 +  0.75  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    305.60 +  0.50  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    306.19 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    306.43 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    306.63 +  0.48  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    307.63 +  0.93  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    308.58 +  1.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    309.80 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    310.12 +  0.39  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    310.51 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    310.91 +  0.36  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    311.28 +  0.82  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    312.13 +  0.21  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    312.48 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    312.69 +  0.82  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    313.64 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    314.16 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    314.83 +  1.01  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    316.08 +  0.51  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    316.65 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    317.17 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    317.46 +  0.32  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    317.88 +  0.22  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    318.15 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    318.55 +  0.32  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    318.86 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    319.45 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    319.71 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    319.99 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    320.25 +  0.29  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    320.76 +  0.88  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    322.60 +  0.68  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    323.32 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    323.49 +  0.28  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    323.77 +  0.22  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    324.61 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    326.69 +  0.37  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    327.83 +  0.30  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    328.31 +  0.52  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    328.88 +  0.21  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    329.48 +  0.47  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    330.21 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    330.67 +  0.15  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    331.00 +  0.99  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    332.13 +  0.48  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    332.63 +  0.76  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    333.68 +  1.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    335.03 +  0.25  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    335.33 +  0.28  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    335.62 +  0.33  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    335.98 +  0.37  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    336.38 +  0.56  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    336.95 +  0.35  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    338.13 +  0.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    338.49 +  0.20  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    338.86 +  0.30  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    339.19 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    339.75 +  0.24  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    340.39 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    341.47 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    341.75 +  0.18  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a wait nobody seen here ended (Sleep)
+    341.93 +  0.29  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    343.20 +  0.36  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    343.57 +  1.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    344.92 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    345.38 +  0.51  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    345.97 +  0.44  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    346.48 +  0.38  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    347.15 +  0.17  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    347.33 +  1.44  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    348.83 +  0.34  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    349.17 +  1.85  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    351.06 +  0.73  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    351.79 +  0.57  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    352.37 +  0.62  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    353.06 +  0.51  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    353.59 +  0.37  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    354.09 +  0.27  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    354.37 +  1.35  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    355.80 +  0.66  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    356.49 +  0.42  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    358.55 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    358.73 +  0.68  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    359.78 +  0.28  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    360.16 +  0.84  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    361.13 +  0.73  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    361.91 +  0.57  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    362.51 +  0.35  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    362.94 +  0.68  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    363.87 +  1.04  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    364.92 +  0.97  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    366.24 +  0.72  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    366.96 +  0.29  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    367.26 +  1.13  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    368.47 +  1.46  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    369.94 +  0.49  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    370.43 +  0.54  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    370.97 +  1.99  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    372.99 +  1.50  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    374.51 +  0.82  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    375.33 +  1.19  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    376.53 +  0.33  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    376.91 +  0.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    377.08 +  0.35  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    377.43 +  1.39  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    378.86 +  0.31  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    379.17 +  1.77  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    381.11 +  1.16  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    382.30 +  0.26  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    382.88 +  5.95  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    388.92 +  0.41  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    389.34 +  0.42  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    389.78 +  2.37  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    392.15 +  0.61  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    392.85 +  0.64  704 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    393.50 +  0.19  8144 "title-main"                woken, not running yet
+    393.80 +  0.23  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    394.65 +  0.15  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    395.05 +  0.26  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at
+    395.31 +  0.46  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    395.87 +  0.22  14604 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    396.13 +  0.39  20684 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    396.55 +  1.79  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    398.35 +  0.26  17284 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    398.61 +  0.79  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    399.40 +  0.76  14832 "victory-list-3"           woken, not running yet
+    400.17 +  0.43  14832 "victory-list-3"           outside our spans
+    401.15 +  0.64  14832 "victory-list-3"           a long list call
+    401.85 +  1.32  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    403.19 +  1.36  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    404.56 +  1.02  10780 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    405.60 +  1.53  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    407.13 +  0.28  19512 (victory-image-b99f876b74d4a77f+0x2215ea1) woken, not running yet
+    407.40 +  1.08  19512 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    408.50 +  0.55  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    409.05 +  2.10  10780 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    411.15 +  0.29  18632 "victory-records-5"        woken, not running yet
+    411.44 +  1.55  18632 "victory-records-5"        a landing's job
+    413.13 +  0.73  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    413.86 +  0.29  19512 (victory-image-b99f876b74d4a77f+0x2215ea1) woken, not running yet
+    414.22 +  0.25  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    414.55 +  0.60  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    415.21 +  0.20  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    415.42 +  3.34  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    418.77 +  1.38  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) outside our spans
+    420.15 +  0.97  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) woken, not running yet
+
+the card, per frame: 90.48 ms running 14.0 submissions, 14.83 ms idle between them; of the idle time, by what the chain to the next submission was
+     2.22 ms  a landing's job
+     1.58 ms  recording: inside our list calls
+     1.30 ms  woken, not running yet
+     1.23 ms  outside our spans on 18416 "victory-list-0"
+     1.21 ms  a texture's refresh
+     0.78 ms  the title's XMemMapPhysicalPages
+     0.72 ms  a copy's refresh
+     0.71 ms  submit: the lists' steps
+     0.56 ms  work spread over threads
+     0.56 ms  closing a host list
+     0.49 ms  a job for another thread
+     0.46 ms  a long list call
+     0.45 ms  outside our spans on 11800 "victory-land-1"
+     0.31 ms  submit: waiting for the heaps' records
+     0.26 ms  landing: read-backs, telling the title
+     0.25 ms  submit: copies in the card's memory
+     0.21 ms  kernel: GetWriteWatch
+     0.18 ms  copies in the card's memory: the list
+     0.16 ms  outside our spans on 10344 "victory-submit"
+     0.15 ms  ExecuteCommandLists
+     0.06 ms  submit: asking the write watch
+     0.05 ms  copies in the card's memory: taken
+     0.05 ms  submit: gathering what to ask about
+     0.04 ms  recording: between list calls (the caller's code)
+     0.03 ms  resetting a host list
+     0.03 ms  refreshes of copies
+     0.02 ms  refreshes in front: the spans
+     0.01 ms  submit: sending
+     0.01 ms  submit: refreshes ahead of writes
+     0.01 ms  textures brought up to date
+
+threads, per frame: running, waiting in what is wrapped, outermost spans of ours
+   109.2 ran    0.0 waited  18140 "victory-sample"               
+   104.2 ran   37.9 waited  16804 (victory-image-b99f876b74d4a77f+0x2215ea1) 
+    99.3 ran   33.6 waited  14832 "victory-list-3"               list calls 73.4, the title's Close 4.3, the title's list Reset 0.6, closing a host list 0.5, a long list call 0.0
+    96.6 ran   29.2 waited  18416 "victory-list-0"               list calls 72.1, the title's Close 1.7, the title's list Reset 0.8, closing a host list 0.8, a long list call 0.6
+    94.7 ran   36.2 waited  5612 "victory-list-1"                list calls 70.8, the title's Close 3.5, the title's list Reset 1.7, closing a host list 0.6, a long list call 0.0
+    92.0 ran   32.7 waited  13824 "victory-list-2"               list calls 71.5, the title's Close 2.2, the title's list Reset 0.9, closing a host list 0.5, a long list call 0.0
+    81.8 ran   47.9 waited  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0, the title's CopyPageMappings 0.0, the title's DirectStorage Submit 0.0
+    67.8 ran   50.7 waited  10344 "victory-submit"               the line: submissions joined 63.0, the line: a present 7.2, submit: the last refreshes 0.8, submit: snapshots 0.5, submit: the lists' steps 0.5
+    42.4 ran    0.0 waited  12616 "D3D Background Thread 0"      
+    42.1 ran    0.0 waited  1536 "D3D Background Thread 3"       
+    26.4 ran   83.1 waited  20700 "victory XMA decoder"          
+    23.8 ran   90.5 waited  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.6, the title's XMemMapPhysicalPages 0.0
+    21.5 ran   92.0 waited  20684 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 1.0, the title's XMemMapPhysicalPages 0.0
+    21.5 ran   84.1 waited  20356 "victory-wide-0"               a job for another thread 20.8, a texture's refresh 0.0
+    21.3 ran   90.7 waited  15792 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's XMemMapPhysicalPages 2.0, a fault looked at 0.6
+    21.0 ran   85.7 waited  7060 "victory-relay"                 landing: copies in the card's memory 16.6, landing: read-backs, telling the title 3.3, landing: copies in the PC's memory 2.1, landing: the rest 0.4, landing: ranges done with 0.2
+    20.7 ran   84.3 waited  8392 "victory-wide-1"                a job for another thread 20.7, a copy's refresh 0.0, a texture's refresh 0.0
+    20.0 ran   83.5 waited  16160 "victory-wide-3"               a job for another thread 21.2, a copy's refresh 0.0
+    19.6 ran   83.8 waited  16148 "victory-wide-2"               a job for another thread 20.4, a copy's refresh 0.0
+    19.5 ran   92.6 waited  22212 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's XMemMapPhysicalPages 2.4, a fault looked at 0.6
+    19.0 ran   93.3 waited  3016 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.3, the title's XMemMapPhysicalPages 0.0
+    18.2 ran    0.0 waited  9864 "D3D Background Thread 2"       
+    15.6 ran   95.4 waited  704 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's XMemMapPhysicalPages 6.4, a fault looked at 0.6
+    15.4 ran   95.5 waited  6272 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.3, the title's XMemMapPhysicalPages 0.0
+    15.3 ran   36.2 waited  6536 "dstorage 1"                    streaming: a request 17.1
+    14.8 ran   88.0 waited  7084 "victory-aside"                 beside: the heap's views 23.0, landing: spread over threads 0.0
+    13.9 ran   64.5 waited  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.1
+    13.3 ran   96.6 waited  21080 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's XMemMapPhysicalPages 2.2, a fault looked at 0.3
+    12.9 ran   67.4 waited  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.1
+    12.6 ran   97.1 waited  17988 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0
+    12.1 ran   52.9 waited  21880 "dstorage 5"                   streaming: a request 0.4
+    12.0 ran   68.9 waited  19512 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.2
+    11.4 ran   68.5 waited  17284 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.1
+    11.3 ran   97.4 waited  14604 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0, the title's XMemMapPhysicalPages 0.0
+    11.1 ran   50.3 waited  2116 "dstorage 2"                    streaming: a request 3.0
+    10.7 ran   68.3 waited  10780 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.1
+     9.6 ran    0.0 waited  20064 "victory-timeline"             
+     9.3 ran   89.4 waited  21008 "victory-recycle"              recycle aside: lists reset 15.7
+     9.1 ran   99.1 waited  7496 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0
+     8.6 ran   95.6 waited  10036 "victory-heap-sync"            the heaps' records, for a submission 13.2, the heaps' records, early 10.8
+     8.4 ran    1.8 waited  21268 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's XMemMapPhysicalPages 85.5, the title's CopyPageMappings 12.6, a fault looked at 0.2
+     6.9 ran  100.7 waited  18664 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0
+     6.8 ran  100.8 waited  15920 (victory-image-b99f876b74d4a77f+0x2215ea1) a fault looked at 0.0
+     5.3 ran   99.1 waited  11800 "victory-land-1"               a landing's job 5.6
+     5.1 ran   98.7 waited  15116 "victory-views-2"              a landing's job 11.8
+     5.1 ran   52.8 waited  2852 "dstorage 9"                    streaming: a request 0.5
+     4.9 ran   50.3 waited  2196 "dstorage 3"                    streaming: a request 3.0
+     4.9 ran   98.2 waited  15764 "victory-views-1"              a landing's job 11.5
+     4.8 ran   89.9 waited  1692 "victory-land-2"                a landing's job 5.2
+     4.6 ran   97.3 waited  14868 "victory-views-3"              a landing's job 11.4
+     4.5 ran   51.9 waited  17868 "dstorage 11"                  streaming: a request 1.3
+     4.5 ran   51.9 waited  17860 "dstorage 4"                   streaming: a request 1.4
+     4.4 ran   52.9 waited  16324 "dstorage 6"                   streaming: a request 0.5
+     4.3 ran  104.9 waited  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) the title's frame wait 0.1, the title's ExecuteCommandLists 0.0, the title's Present 0.0, the title's queue Signal 0.0
+     4.1 ran   52.8 waited  20204 "dstorage 7"                   streaming: a request 0.5
+     3.9 ran   52.3 waited  22356 "dstorage 10"                  streaming: a request 1.0
+     3.8 ran   52.7 waited  1612 "dstorage 0"                    streaming: a request 0.6
+     3.4 ran   52.1 waited  19072 "dstorage 8"                   streaming: a request 1.2
+     3.3 ran  102.6 waited  22040 (victory-image-b99f876b74d4a77f+0x2215ea1) 
+     3.2 ran  101.6 waited  388 (std::sys::thread::windows::impl$0::new::thread_start) 
+
+spans and kernel calls, all threads, per frame (a span counts what lies in it)
+    132.31 ms in    506.2, longest  23.25  a long list call
+    106.63 ms in    116.2, longest  25.57  the title's XMemMapPhysicalPages
+    101.60 ms in    241.5, longest  15.55  a landing's job
+     83.12 ms in    152.2, longest   7.69  a job for another thread
+     65.31 ms in     94.0, longest   4.32  a texture's refresh
+     63.02 ms in     15.5, longest  26.75  the line: submissions joined
+     47.63 ms in     68.2, longest   7.85  work spread over threads
+     43.15 ms in     14.5, longest  17.86  landing: spread over threads
+     30.35 ms in     10.5, longest  68.01  streaming: a request
+     26.58 ms in     17.2, longest   7.96  submit: refreshes ahead of writes
+     25.54 ms in     25.5, longest   7.87  refreshes of copies
+     23.67 ms in    241.2, longest   5.61  a copy's refresh
+     23.03 ms in      1.0, longest  31.92  beside: the heap's views
+     16.64 ms in      9.2, longest  15.42  landing: copies in the card's memory
+     15.68 ms in     12.5, longest  18.54  recycle aside: lists reset
+     14.75 ms in      1.0, longest  17.90  the heap pass: textures
+     14.07 ms in    232.5, longest  14.41  closing a host list
+     13.22 ms in      5.5, longest  15.08  the heaps' records, for a submission
+     12.58 ms in      0.8, longest  40.23  the title's CopyPageMappings
+     11.72 ms in     74.5, longest  14.41  the title's Close
+     11.24 ms in     16.2, longest   7.26  submit: the lists' steps
+     10.76 ms in     16.5, longest  21.11  the heaps' records, early
+     10.38 ms in    298.8, longest   3.80  resetting a host list
+      8.32 ms in      8.2, longest  13.90  landing: merging fetched pieces
+      8.02 ms in      1.0, longest  14.31  a list's close waits for the heap's views
+      7.51 ms in      6.0, longest   4.50  textures brought up to date
+      7.22 ms in      1.0, longest  18.24  the line: a present
+      6.38 ms in      8.2, longest   2.90  landing: fetching pieces
+      5.86 ms in      1.0, longest  15.06  submit: waiting for the heaps' records
+      5.76 ms in     17.2, longest   3.71  submit: sending
+      5.49 ms in      5.0, longest   4.62  submit: the last refreshes
+      5.42 ms in     17.2, longest   3.66  ExecuteCommandLists
+      4.91 ms in    231.8, longest   1.22  a fault looked at
+      4.80 ms in      8.2, longest  17.99  submit: waiting for flights it reads from
+      4.47 ms in      0.2, longest  17.89  waiting for landings: title memory read
+      4.08 ms in    154.8, longest   4.46  the title's list Reset
+      3.72 ms in     16.2, longest   1.52  submit: asking the write watch
+      3.30 ms in     12.2, longest   2.60  landing: read-backs, telling the title
+      2.91 ms in     16.8, longest   1.48  submit: copies in the card's memory
+      2.53 ms in     46.2, longest   0.49  GetWriteWatch
+      2.28 ms in      5.0, longest   3.83  VirtualFree
+      2.13 ms in      8.0, longest   2.15  landing: copies in the PC's memory
+      1.97 ms in      5.8, longest   1.45  landing: looking through copies, beside the fetch
+      1.93 ms in      7.5, longest   2.06  submit: snapshots
+      1.56 ms in     13.8, longest   1.42  submit: title bytes under flights' writes
+      1.15 ms in      4.2, longest   1.19  copies in the card's memory: the list
+      0.91 ms in      0.8, longest   2.33  the host's Present
+      0.89 ms in     11.5, longest   0.73  refreshes in front: the steps gathered
+      0.58 ms in      9.8, longest   0.53  submit: steps given to the card
+      0.46 ms in      8.8, longest   0.46  refreshes in front: the spans
+      0.46 ms in      3.2, longest   0.57  copies in the card's memory: taken
+      0.42 ms in      7.8, longest   0.25  VirtualProtect
+      0.42 ms in     16.8, longest   0.28  landing: the rest
+      0.42 ms in      9.2, longest   0.30  submit: gathering what to ask about
+      0.23 ms in      7.5, longest   0.14  landing: ranges done with
+      0.16 ms in     11.8, longest   0.14  submit: noting what is in the air
+      0.16 ms in      9.5, longest   0.11  landing: what is to be looked through
+      0.13 ms in      0.8, longest   0.21  the line: a submission
+      0.09 ms in      1.5, longest   0.23  the title's frame wait
+      0.06 ms in      7.8, longest   0.02  helper: landed lists reset and given back
+      0.05 ms in      6.0, longest   0.03  copies in the card's memory: what changed
+      0.05 ms in      1.2, longest   0.11  helper: looking at what queues hold
+      0.04 ms in      0.5, longest   0.10  the title's DirectStorage Submit
+      0.04 ms in      1.2, longest   0.03  VirtualAlloc
+      0.04 ms in      5.0, longest   0.02  the title's ExecuteCommandLists
+      0.02 ms in      0.2, longest   0.09  steps on the card: chosen
+      0.01 ms in      1.0, longest   0.01  the heap pass: begun, or done here
+      0.00 ms in      0.2, longest   0.01  the title's Present
+
+waits of 50 us or more, per frame: who, what and where, who ended them
+   104.89 ms in     6.8, longest  19.69  17312 "victory-f3" | WaitForSingleObject at host::panel::watch_key::closure$0::closure$0 | ended by nobody seen
+   104.55 ms in    10.8, longest  10.76  1452 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43adeda < victory-image-b99f876b74d4a77f+0x43add8d < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+   103.26 ms in     6.2, longest  18.56  17892 (victory-image-b99f876b74d4a77f+0x2215ea1) | Sleep at victory-image-b99f876b74d4a77f+0x3da3da9 < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+   102.43 ms in     1.2, longest 180.96  6724 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x25782e2 < victory-image-b99f876b74d4a77f+0x2578607 | ended by 16016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+   101.79 ms in    62.0, longest  13.56  8840 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x2a8bc5c < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+   101.67 ms in     1.2, longest 104.81  9164 "victory-timestep" | WaitForSingleObject at hle::timestep::start::closure$0::closure$0 | ended by nobody seen
+   101.62 ms in    11.8, longest  13.58  388 (std::sys::thread::windows::impl$0::new::thread_start) | WaitForSingleObject at hle::modules::gameinput::impl$9::start::closure$0 | ended by nobody seen
+   100.62 ms in     2.0, longest 120.54  2028 "victory-under-1" | WaitOnAddress at  | ended by 10344 "victory-submit"
+   100.56 ms in     1.5, longest 120.30  22028 "victory-under-3" | WaitOnAddress at  | ended by 10344 "victory-submit"
+   100.53 ms in     1.8, longest 120.28  13588 "victory-under-5" | WaitOnAddress at  | ended by 10344 "victory-submit"
+   100.46 ms in     2.0, longest 166.43  10200 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x25782e2 < victory-image-b99f876b74d4a77f+0x2578607 | ended by 16016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    99.11 ms in     0.2, longest 396.45  13224 "uploads ahead 0" | WaitOnAddress at  | ended by nobody seen
+    99.11 ms in     0.2, longest 396.44  1580 "uploads ahead 1" | WaitOnAddress at  | ended by nobody seen
+    99.08 ms in     5.5, longest  82.96  11800 "victory-land-1" | WaitOnAddress at  | ended by 7060 "victory-relay"
+    96.61 ms in     4.8, longest 140.88  10140 "victory-records-4" | WaitOnAddress at  | ended by 10036 "victory-heap-sync"
+    95.99 ms in     4.8, longest 140.68  4160 "victory-records-3" | WaitOnAddress at  | ended by 10036 "victory-heap-sync"
+    94.04 ms in     5.2, longest 140.91  14776 "victory-records-2" | WaitOnAddress at  | ended by 10036 "victory-heap-sync"
+    93.70 ms in     4.8, longest 140.83  22196 "victory-records-1" | WaitOnAddress at  | ended by 10036 "victory-heap-sync"
+    91.10 ms in     0.8, longest 162.12  14868 "victory-views-3" | WaitOnAddress at  | ended by 7084 "victory-aside"
+    91.09 ms in     0.8, longest 162.00  15764 "victory-views-1" | WaitOnAddress at  | ended by 7084 "victory-aside"
+    91.00 ms in     0.8, longest 161.74  15116 "victory-views-2" | WaitOnAddress at  | ended by 7084 "victory-aside"
+    90.90 ms in     2.5, longest 138.31  14604 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    90.58 ms in     1.8, longest 102.17  17120 "victory-card-clock" | WaitForSingleObject at  | ended by nobody seen
+    89.93 ms in     5.2, longest  84.42  1692 "victory-land-2" | WaitOnAddress at  | ended by 7060 "victory-relay"
+    89.39 ms in    10.0, longest  70.07  21008 "victory-recycle" | WaitOnAddress at  | ended by 18696 "victory-late-wait"
+    88.60 ms in     1.0, longest 100.73  16352 "victory-caption" | WaitForSingleObject at host::impl$32::frame::closure$17::closure$0 | ended by nobody seen
+    87.82 ms in     5.5, longest 152.90  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x4e7f358 < victory-image-b99f876b74d4a77f+0x6259 | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    87.76 ms in     4.5, longest 140.91  18632 "victory-records-5" | WaitOnAddress at  | ended by 10036 "victory-heap-sync"
+    83.65 ms in     1.8, longest 104.76  13460 "victory-under-2" | WaitOnAddress at  | ended by 10344 "victory-submit"
+    83.58 ms in     1.8, longest 104.67  15892 "victory-under-4" | WaitOnAddress at  | ended by 10344 "victory-submit"
+    74.91 ms in    16.5, longest   7.69  10036 "victory-heap-sync" | WaitOnAddress at descriptor::begin_sync_heaps::closure$0::closure$0 | ended by nobody seen
+    73.26 ms in     3.2, longest 138.27  704 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    73.16 ms in     3.5, longest 138.29  3016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    73.15 ms in     3.5, longest 138.05  22212 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    73.09 ms in     4.2, longest 138.01  15792 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    73.01 ms in     5.2, longest 137.91  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    72.83 ms in     3.8, longest 138.28  20684 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    70.90 ms in     7.0, longest  47.56  7060 "victory-relay" | WaitForSingleObject at  | ended by the card
+    70.18 ms in     3.8, longest 138.25  6272 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    67.88 ms in     7.0, longest  13.11  22040 (victory-image-b99f876b74d4a77f+0x2215ea1) | Sleep at victory-image-b99f876b74d4a77f+0x25a595c < victory-image-b99f876b74d4a77f+0x25a5764 < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+    66.32 ms in    47.8, longest  50.88  8392 "victory-wide-1" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 10344 "victory-submit"
+    66.03 ms in    46.8, longest  50.90  20356 "victory-wide-0" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 10344 "victory-submit"
+    65.93 ms in    48.0, longest  50.69  16148 "victory-wide-2" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 10344 "victory-submit"
+    65.54 ms in     0.8, longest 160.55  17284 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c421e < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    65.36 ms in    48.2, longest  50.85  16160 "victory-wide-3" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 10344 "victory-submit"
+    65.18 ms in     0.8, longest 159.71  10780 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c421e < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    65.11 ms in     0.8, longest 159.97  19512 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c421e < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    65.04 ms in     0.8, longest 158.50  20300 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c421e < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    64.27 ms in     1.2, longest  56.29  16016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x2a1bc0 < victory-image-b99f876b74d4a77f+0x5b6bf7e | ended by nobody seen
+    63.58 ms in     0.8, longest 137.95  8144 "title-main" | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x23cf735 < victory-image-b99f876b74d4a77f+0x8126a7 | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    62.87 ms in     0.8, longest 156.21  20180 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c421e < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    61.15 ms in    18.2, longest  29.02  18696 "victory-late-wait" | WaitOnAddress at  | ended by 10344 "victory-submit"
+    61.14 ms in     1.8, longest 138.95  18664 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    58.91 ms in     3.2, longest 138.94  7496 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    58.21 ms in     0.8, longest 166.11  4732 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x25782e2 < victory-image-b99f876b74d4a77f+0x2578607 | ended by 16016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    56.21 ms in    24.8, longest   3.81  20700 "victory XMA decoder" | WaitOnAddress at hle::modules::audio::wake_decoder::closure$0::closure$0 | ended by nobody seen
+    52.83 ms in     0.5, longest 180.54  21880 "dstorage 5" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.82 ms in     0.8, longest 180.56  2852 "dstorage 9" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.74 ms in     0.8, longest 180.55  16324 "dstorage 6" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.71 ms in     0.8, longest 180.55  20204 "dstorage 7" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.62 ms in     0.5, longest 180.55  1612 "dstorage 0" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    52.59 ms in    19.8, longest   3.48  20424 (victory-image-b99f876b74d4a77f+0x2215ea1) | Sleep at victory-image-b99f876b74d4a77f+0x43ae2ad < victory-image-b99f876b74d4a77f+0x1e95177 < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+    52.25 ms in     0.5, longest 180.56  22356 "dstorage 10" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    51.94 ms in     0.5, longest 180.55  19072 "dstorage 8" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    51.86 ms in     0.5, longest 180.03  17868 "dstorage 11" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    51.83 ms in     0.8, longest 180.55  17860 "dstorage 4" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    50.26 ms in     0.5, longest 180.54  2116 "dstorage 2" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    50.22 ms in     0.5, longest 180.53  2196 "dstorage 3" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    49.68 ms in     2.0, longest  91.87  15920 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    48.32 ms in     0.5, longest 174.58  10428 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x3a1a200 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    45.04 ms in    27.0, longest   2.98  20424 (victory-image-b99f876b74d4a77f+0x2215ea1) | Sleep at victory-image-b99f876b74d4a77f+0x1e951bb < victory-image-b99f876b74d4a77f+0x2215eca | ended by nobody seen
+    43.64 ms in     0.2, longest 174.54  21576 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x25782e2 < victory-image-b99f876b74d4a77f+0x2578607 | ended by 16016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    42.72 ms in     2.0, longest 138.91  15920 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    42.71 ms in    11.5, longest  21.58  18696 "victory-late-wait" | WaitOnAddress at  | ended by 7060 "victory-relay"
+    39.60 ms in     5.5, longest 138.91  21080 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    36.73 ms in     2.8, longest 138.27  17988 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 14604 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    36.14 ms in     0.2, longest 144.58  6536 "dstorage 1" | WaitOnAddress at hle::modules::dstorage::work | ended by 8840 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    35.98 ms in     0.2, longest 143.94  7084 "victory-aside" | WaitOnAddress at  | ended by 13824 "victory-list-2"
+    34.69 ms in     7.0, longest   9.68  22040 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x5271890 < victory-image-b99f876b74d4a77f+0x43ba85 < victory-image-b99f876b74d4a77f+0x25a58d5 | ended by 16804 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    33.84 ms in     2.0, longest  55.64  7496 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    33.66 ms in    15.0, longest   8.44  16804 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 20424 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    33.31 ms in     2.8, longest  91.39  21080 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    32.44 ms in     0.2, longest 129.75  6712 (std::sys::thread::windows::impl$0::new::thread_start) | WaitOnAddress at  | ended by nobody seen
+    32.42 ms in     0.2, longest 129.70  14920 (std::sys::thread::windows::impl$0::new::thread_start) | WaitOnAddress at  | ended by nobody seen
+    30.42 ms in     0.2, longest 121.67  12032 (std::sys::thread::windows::impl$0::new::thread_start) | WaitOnAddress at  | ended by nobody seen
+    28.26 ms in     0.2, longest 113.03  10428 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x3a1a200 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    26.86 ms in    19.0, longest   9.05  20700 "victory XMA decoder" | WaitOnAddress at hle::modules::audio::wake_decoder::closure$0::closure$0 | ended by 16804 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    25.83 ms in     1.2, longest  56.01  17988 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 8144 "title-main"
+    25.18 ms in     2.8, longest  91.19  18664 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    23.19 ms in     0.5, longest  91.23  17988 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 18664 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    23.04 ms in     0.2, longest  92.17  7084 "victory-aside" | WaitOnAddress at  | ended by 14832 "victory-list-3"
+    22.42 ms in     0.2, longest  89.67  7084 "victory-aside" | WaitOnAddress at  | ended by 5612 "victory-list-1"
+    20.09 ms in     1.2, longest  35.10  16016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x2a1bc0 < victory-image-b99f876b74d4a77f+0x5b6bf7e | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    18.67 ms in    16.2, longest   4.21  10344 "victory-submit" | WaitOnAddress at queue::behind::Lane::serve<enum2$<queue::behind::Job> > < queue::behind::started::closure$0::closure$0::closure$2 | ended by nobody seen
+    17.80 ms in     1.8, longest  20.44  16160 "victory-wide-3" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 7060 "victory-relay"
+    17.67 ms in     1.8, longest  20.33  20356 "victory-wide-0" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 7060 "victory-relay"
+    17.59 ms in     1.8, longest  19.89  16148 "victory-wide-2" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 7060 "victory-relay"
+    17.43 ms in     1.5, longest  20.60  8392 "victory-wide-1" | WaitOnAddress at shadow::workers::closure$1::closure$0 | ended by 7060 "victory-relay"
+    16.97 ms in     0.2, longest  67.87  15892 "victory-under-4" | WaitOnAddress at  | ended by nobody seen
+    16.86 ms in     0.2, longest  67.45  13460 "victory-under-2" | WaitOnAddress at  | ended by nobody seen
+    16.23 ms in   112.2, longest   3.00  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) | Sleep at victory-image-b99f876b74d4a77f+0x4fb0c27 < victory-image-b99f876b74d4a77f+0x4fb0ac4 < victory-image-b99f876b74d4a77f+0x24747af | ended by nobody seen
+    15.90 ms in     0.2, longest  63.61  13824 "victory-list-2" | WaitOnAddress at list::thin::start::closure$2 | ended by 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    15.89 ms in     0.2, longest  63.55  5612 "victory-list-1" | WaitOnAddress at list::thin::start::closure$2 | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    15.48 ms in     0.2, longest  61.93  14832 "victory-list-3" | WaitOnAddress at list::thin::start::closure$2 | ended by 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    14.81 ms in     0.2, longest  59.23  18416 "victory-list-0" | WaitOnAddress at list::thin::start::closure$2 | ended by 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    14.63 ms in     0.5, longest  48.16  17120 "victory-card-clock" | WaitOnAddress at  | ended by 10344 "victory-submit"
+    13.20 ms in     0.2, longest  52.82  16016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x22511f < victory-image-b99f876b74d4a77f+0x2a1bc0 < victory-image-b99f876b74d4a77f+0x5b6bf7e | ended by 21080 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    12.89 ms in    12.5, longest  25.50  6272 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    12.30 ms in    12.2, longest  25.52  21080 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    10.89 ms in    11.5, longest  25.23  20684 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+    10.07 ms in     0.2, longest  40.26  8144 "title-main" | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x509898d < victory-image-b99f876b74d4a77f+0x67b779 < victory-image-b99f876b74d4a77f+0x67b74e | ended by 22212 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     9.93 ms in     0.5, longest  29.32  7060 "victory-relay" | WaitOnAddress at  | ended by 10344 "victory-submit"
+     9.23 ms in    11.5, longest  25.24  3016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     9.18 ms in     2.8, longest  28.59  18664 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 14604 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     8.93 ms in    12.2, longest  25.23  22212 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     8.93 ms in     0.5, longest  35.23  5612 "victory-list-1" | WaitOnAddress at list::thin::start::closure$2 | ended by 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     8.81 ms in     0.2, longest  35.23  18416 "victory-list-0" | WaitOnAddress at list::thin::start::closure$2 | ended by 8480 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     8.49 ms in     0.5, longest  33.64  13824 "victory-list-2" | WaitOnAddress at list::thin::start::closure$2 | ended by 10780 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     7.91 ms in     1.5, longest  11.38  8144 "title-main" | WaitOnAddress at hle::modules::xmem::XMemMapPhysicalPages < hle::modules::xmem::XMemMapPhysicalPagesScatter < victory-image-b99f876b74d4a77f+0xb18de3 | ended by 21268 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     7.90 ms in     0.2, longest  31.61  14832 "victory-list-3" | WaitOnAddress at list::thin::start::closure$2 | ended by 19512 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     7.70 ms in     1.2, longest  14.35  10036 "victory-heap-sync" | WaitOnAddress at land::Pool::each < descriptor::sync_heaps < descriptor::begin_sync_heaps::closure$0::closure$0 | ended by 18632 "victory-records-5"
+     7.22 ms in     0.5, longest  28.81  17988 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 7496 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     6.50 ms in    11.0, longest   2.26  20424 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43ae2e3 < victory-image-b99f876b74d4a77f+0x1e95177 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 16804 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     6.39 ms in     1.0, longest  25.19  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 704 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     6.36 ms in     1.0, longest  25.22  15792 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 704 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     6.19 ms in     1.2, longest   8.63  704 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitOnAddress at hle::modules::xmem::XMemMapPhysicalPages < victory-image-b99f876b74d4a77f+0x2216a22 < victory-image-b99f876b74d4a77f+0x4c0b2 | ended by 21268 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     5.85 ms in     1.2, longest  12.73  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x4e7f358 < victory-image-b99f876b74d4a77f+0x6259 | ended by 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     5.51 ms in     3.2, longest   4.58  10036 "victory-heap-sync" | WaitOnAddress at descriptor::begin_sync_heaps::closure$0::closure$0 | ended by 10344 "victory-submit"
+     5.46 ms in     1.5, longest   9.43  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c3d5d < victory-image-b99f876b74d4a77f+0x23cf4f2 < victory-image-b99f876b74d4a77f+0x23cf2d3 | ended by 20180 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     4.57 ms in     0.5, longest  13.20  8144 "title-main" | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x509898d < victory-image-b99f876b74d4a77f+0x6c539a < victory-image-b99f876b74d4a77f+0x6c5360 | ended by 22212 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     4.41 ms in     0.8, longest  11.30  10344 "victory-submit" | WaitOnAddress at host::Host::submit < host::Host::send_late < host::Host::execute_parts | ended by 7060 "victory-relay"
+     4.33 ms in     1.0, longest   5.88  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x43c3d5d < victory-image-b99f876b74d4a77f+0x23cf4f2 < victory-image-b99f876b74d4a77f+0x23cf2d3 | ended by 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     4.12 ms in     0.8, longest   7.53  8480 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x23cf4dc < victory-image-b99f876b74d4a77f+0x23cf2d3 | ended by 8144 "title-main"
+     4.05 ms in     0.5, longest   9.21  10344 "victory-submit" | WaitOnAddress at descriptor::impl$1::drop < host::Host::submit < host::Host::execute_own | ended by 10036 "victory-heap-sync"
+     4.03 ms in     0.5, longest  11.01  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x4e7f358 < victory-image-b99f876b74d4a77f+0x6259 | ended by 17284 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.75 ms in     6.8, longest   7.00  3016 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.64 ms in     7.2, longest   7.00  22212 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.61 ms in    12.5, longest   1.64  704 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 21588 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.58 ms in     0.2, longest  14.31  14832 "victory-list-3" | WaitOnAddress at host::HostList::take_coming < host::HostList::close < list::thin::start::closure$2 | ended by 7084 "victory-aside"
+     3.50 ms in     2.5, longest   3.00  16804 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 22040 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.48 ms in     6.8, longest   7.00  6272 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.45 ms in     4.0, longest   9.54  21080 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 3016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.42 ms in     0.5, longest  10.75  10640 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x56a0d < victory-image-b99f876b74d4a77f+0x4e7f358 < victory-image-b99f876b74d4a77f+0x6259 | ended by 20300 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.38 ms in     5.5, longest   7.01  704 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.19 ms in     3.2, longest   9.50  704 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 22212 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     3.11 ms in     4.2, longest   2.80  7060 "victory-relay" | WaitForSingleObject at host::Host::relay_card_back < host::Host::relay_land | ended by the card's copy queue
+     3.00 ms in     7.5, longest   6.89  20684 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.95 ms in     5.8, longest   7.05  21588 (victory-image-b99f876b74d4a77f+0x2215ea1) | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x221c3c2 < victory-image-b99f876b74d4a77f+0x2215eca | ended by 15792 (victory-image-b99f876b74d4a77f+0x2215ea1)
+     2.94 ms in     5.5, longest   1.87  10344 "victory-submit" | WaitOnAddress at queue::behind::Lane::serve<enum2$<queue::behind::Job> > < queue::behind::started::closure$0::closure$0::closure$2 | ended by 14832 "victory-list-3"
+     2.91 ms in     0.2, longest  11.64  8144 "title-main" | WaitForSingleObject at victory-image-b99f876b74d4a77f+0x509898d < victory-image-b99f876b74d4a77f+0x67b779 < victory-image-b99f876b74d4a77f+0x67b74e | ended by 3016 (victory-image-b99f876b74d4a77f+0x2215ea1)
+
+list calls of 50 us or more, per frame
+    74.48 ms in   358.5  list::execute_indirect < list::thin::start::closure$2
+    55.83 ms in   142.0  list::thin::start::closure$2
+     1.38 ms in     3.8  list::reset < list::thin::start::closure$2
+     0.52 ms in     1.2  list::state::targets < list::thin::start::closure$2
+     0.35 ms in     0.8  list::run_external < list::thin::start::closure$2

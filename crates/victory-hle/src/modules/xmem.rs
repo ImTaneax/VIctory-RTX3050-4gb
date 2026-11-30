@@ -1339,8 +1339,52 @@ pub fn map_alias(to: u64, from: u64, len: u64) -> bool {
 pub fn map_aliases(ranges: &[(u64, u64, u64)]) -> bool {
     let _costed = Costed::begin(None);
     lift_thread();
+    let began = std::time::Instant::now();
+    let ok = map_aliases_timed(ranges);
+    map_stats(began);
+    ok
+}
+
+/// Of [`map_aliases`]: calls that went a range at a time, their ns, all
+/// calls, their ns, since the last line.
+static MAP_STATS: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
+
+/// The line of [`MAP_STATS`], at most every 10 s.
+fn map_stats(began: std::time::Instant) {
+    let ns = began.elapsed().as_nanos() as u64;
+    MAP_STATS[2].fetch_add(1, Ordering::Relaxed);
+    MAP_STATS[3].fetch_add(ns, Ordering::Relaxed);
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let mut last = LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if last.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(10)) {
+        return;
+    }
+    *last = Some(std::time::Instant::now());
+    let [one, one_ns, all, all_ns] = [0, 1, 2, 3].map(|i| MAP_STATS[i].swap(0, Ordering::Relaxed));
+    tracing::info!(
+        "page-mapping copies since the last line: {all} calls in {:.1} ms, of them {one} a range at a time in {:.1} ms (VICTORY_MAP_HELD: the locks once a call); all mapping: map calls {:.1} ms, notes after {:.1} ms, unmap calls {:.1} ms, notes before {:.1} ms",
+        all_ns as f64 / 1e6,
+        one_ns as f64 / 1e6,
+        MAP_SPLIT[0].swap(0, Ordering::Relaxed) as f64 / 1e6,
+        MAP_SPLIT[1].swap(0, Ordering::Relaxed) as f64 / 1e6,
+        MAP_SPLIT[2].swap(0, Ordering::Relaxed) as f64 / 1e6,
+        MAP_SPLIT[3].swap(0, Ordering::Relaxed) as f64 / 1e6
+    );
+}
+
+/// [`map_aliases`]' work: by groups of pages on several threads, or a range
+/// at a time when it is not by whole pages or [`side_by_side`] is 1.
+fn map_aliases_timed(ranges: &[(u64, u64, u64)]) -> bool {
+    {
+        // Why the calls go a range at a time: the first few, said.
+        static SAID: AtomicUsize = AtomicUsize::new(0);
+        if SAID.fetch_add(1, Ordering::Relaxed) < 6 {
+            let first: Vec<String> = ranges.iter().take(4).map(|&(to, from, len)| format!("{to:#x}<-{from:#x}+{len:#x}")).collect();
+            tracing::info!(threads = side_by_side(), ranges = ranges.len(), first = %first.join(" "), "a page-mapping copy");
+        }
+    }
     if side_by_side() <= 1 {
-        return ranges.iter().all(|&(to, from, len)| map_alias(to, from, len));
+        return one_range_at_a_time(ranges);
     }
     // By the page: the address, and the one whose page it is to show.
     let pages: Vec<(usize, Option<usize>)> = ranges
@@ -1350,7 +1394,7 @@ pub fn map_aliases(ranges: &[(u64, u64, u64)]) -> bool {
         })
         .collect();
     if pages.iter().any(|p| p.0 % PAGE != 0 || p.1.is_some_and(|from| from % PAGE != 0)) {
-        return ranges.iter().all(|&(to, from, len)| map_alias(to, from, len));
+        return one_range_at_a_time(ranges);
     }
     let mut ok = true;
     let mut at = 0;
@@ -1375,6 +1419,56 @@ pub fn map_aliases(ranges: &[(u64, u64, u64)]) -> bool {
         ok &= change(&mut physical, ops);
     }
     ok
+}
+
+/// [`map_alias`] of each range, in order. `VICTORY_MAP_HELD` (on; `=0`
+/// a range at a time): the locks [`map_alias`] takes for every range (the busy mark,
+/// [`PHYSICAL`], the change of mapping) once for the call; a walk's
+/// timeline had one such call of the title's render thread take 231 ms,
+/// 2 of them waiting (bench/tl5, tn1's MAP_ONCE is the same idea).
+fn one_range_at_a_time(ranges: &[(u64, u64, u64)]) -> bool {
+    let began = std::time::Instant::now();
+    let ok = if victory_gpu::ab_on("VICTORY_MAP_HELD").unwrap_or_else(|| std::env::var_os("VICTORY_MAP_HELD").is_none_or(|v| v != "0")) {
+        map_aliases_held(ranges)
+    } else {
+        ranges.iter().all(|&(to, from, len)| map_alias(to, from, len))
+    };
+    MAP_STATS[0].fetch_add(1, Ordering::Relaxed);
+    MAP_STATS[1].fetch_add(began.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    ok
+}
+
+/// [`map_alias`] of every range under the locks taken once.
+fn map_aliases_held(ranges: &[(u64, u64, u64)]) -> bool {
+    let _busy = Busy::begin();
+    let mut physical = physical();
+    let anything = ranges.iter().any(|&(to, from, len)| len != 0 && (from != 0 || has_mapped(&physical, to as usize, len as usize)));
+    if !anything {
+        return true;
+    }
+    // As in `XMemMapPhysicalPages`: no read in place meets the gap.
+    let _changing = victory_gpu::title_memory_remapping();
+    for &(to, from, len) in ranges {
+        let (to, from, len) = (to as usize, from as usize, len as usize);
+        if len == 0 {
+            continue;
+        }
+        if has_mapped(&physical, to, len) {
+            unmap(&mut physical, to, len);
+        }
+        if from == 0 {
+            continue;
+        }
+        for k in (0..len).step_by(PAGE) {
+            let Some(slice) = physical.slice_at(from + k) else {
+                return false;
+            };
+            if !map(&mut physical, to + k, PAGE, slice) {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 /// Maps (page number not 0) or unmaps each address; false if a page is not
@@ -1436,8 +1530,8 @@ const GROUP: usize = 64;
 /// protections) one thread mapped 1,500 pages a second, eight 30,000.
 fn side_by_side() -> usize {
     // Diagnostics: 1 and 8 by turns.
-    #[cfg(all(windows, feature = "diagnostics"))]
-    if let Some(on) = victory_gpu::switched("VICTORY_MAP_THREADS") {
+    // (Any build: `VICTORY_AB=..,VICTORY_MAP_THREADS` flips 1 and 8.)
+    if let Some(on) = victory_gpu::ab_on("VICTORY_MAP_THREADS") {
         return if on { 8 } else { 1 };
     }
     match asked_threads() {
@@ -1733,9 +1827,12 @@ mod pool {
 /// must lie in one placeholder.
 fn map(physical: &mut Physical, base: usize, len: usize, slice: Slice) -> bool {
     let own = physical.holes.remove(&base) == Some(len) && lean();
+    let t = std::time::Instant::now();
     if !show(base, len, &slice, own) {
         return false;
     }
+    MAP_SPLIT[0].fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
+    let t = std::time::Instant::now();
     // Noted before the GPU side is told: bytes DirectStorage put in earlier,
     // without notice at these addresses ([`pages_written`]), are there by
     // the time the copies of them go.
@@ -1745,8 +1842,14 @@ fn map(physical: &mut Physical, base: usize, len: usize, slice: Slice) -> bool {
     // What the range shows now, for the GPU side's in-place census.
     victory_gpu::title_memory_view(base, len, slice.section.handle as usize, (slice.index * PAGE) as u64);
     physical.views.insert(base, (len, slice));
+    MAP_SPLIT[1].fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
     true
 }
+
+/// Of [`map`] and [`unmap`], ns since the last line: mapping system calls,
+/// the notes for the GPU side after a mapping, unmapping system calls, the
+/// notes for the GPU side before an unmapping.
+static MAP_SPLIT: [AtomicU64; 4] = [const { AtomicU64::new(0) }; 4];
 
 /// Cuts `[base, base + len)` out of the placeholder it is in (which fails
 /// harmlessly when the range is the whole placeholder).
@@ -1888,12 +1991,15 @@ fn unmap(physical: &mut Physical, base: usize, len: usize) {
         let Some((size, slice)) = physical.views.remove(&at) else {
             continue;
         };
+        let t = std::time::Instant::now();
         shown_mut().forget(at, size, &slice);
         if at < base || at + size > end {
             // Parts of it stay, and are mapped again below.
             victory_gpu::title_memory_splitting(at, size);
         }
         victory_gpu::title_memory_unmapping(at, size);
+        MAP_SPLIT[3].fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
+        let t = std::time::Instant::now();
         // SAFETY: a view we mapped; it becomes a placeholder again.
         let gone = counted(Call::Unmap, || unsafe {
             UnmapViewOfFile2(
@@ -1904,6 +2010,7 @@ fn unmap(physical: &mut Physical, base: usize, len: usize) {
                 MEM_PRESERVE_PLACEHOLDER,
             )
         });
+        MAP_SPLIT[2].fetch_add(t.elapsed().as_nanos() as u64, Ordering::Relaxed);
         if gone != 0 && at >= base && at + size <= end {
             physical.holes.insert(at, size);
         }

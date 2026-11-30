@@ -254,3 +254,135 @@ No new commits since the previous check (or first run: baseline recorded).
   - 1ecaa98a9 11-30 09:49 Sends: what stays under pressure within a line of bytes scaled by free RAM, and made in 64 MiB steps past 64 MiB
 - **xmem** (xmem):
   - b69806a39 11-30 18:44 dsp: phone callers are no longer silent, short convolutions pass their input through
+
+## 2026-11-30T21:32Z
+
+- **bbc** (bbc):
+  - 8637778d6 11-30 21:05 blackbebecomp: run an Xbox Series X title on PC Direct3D 12
+- **bymsec** (bymsec/main):
+  - 1324b1163 11-30 20:11 modmenu: works without a number pad and with the mouse
+  - fcfe00bfc 11-30 19:56 LINUX_GUIDE: profile URL points at main (simo-rx580 was renamed, victory-proton clones that branch by name); commu
+  - 04812a52b 11-30 19:56 Merge pull request #10 from LuigiTheJokesterAlvarez/simo-rx580
+  - cd7d894b0 11-30 19:48 README: link the releases list (releases/latest skips pre-releases)
+  - 6fc7bfb7e 11-30 19:45 modmenu: status card tells 'no pipeline' apart from 'being built'
+  - b7430e8fa 11-30 19:39 modmenu: new look, SHADERS page (pipelines being made, draws waiting, made/loaded, cache), water sim no longer in 
+  - 93e6d4a65 11-30 19:29 README: memory watchdog toggle
+  - 0e6f2b2ce 11-30 19:20 README: step-by-step install guide for Old Wolf; technical notes moved to rx580/NOTES.md
+  - f2341cb65 11-30 18:58 perf(gpu): skip GPU compare/hash passes over write-combined title memory (VICTORY_SKIP_WC_COMPARE)
+  - f06c9e463 11-30 00:27 diag(land): track and optionally skip write-combined title memory in relay landings (VICTORY_SKIP_WC_LAND)
+  - ef50570aa 11-29 23:58 perf(host): port UNDER_MASKS (Biskwit/VIctory-reloaded 649f5df)
+  - 64354d81a 11-29 23:51 perf(watch): port REFRESH_STAMPS (Biskwit/VIctory-reloaded 9d4a6d2 + 7ca8d60)
+  - 58337f726 11-29 20:46 perf(host): port PRESENT_OFF_LINE (Biskwit/VIctory-reloaded a82c8c6)
+  - 6292efd7a 11-29 20:46 perf(host): port PLAN_ONCE (Biskwit/VIctory-reloaded 0cbf553)
+  - 240bb178f 11-29 20:45 perf(host): port PRELUDE_OFF_LINE (Biskwit/VIctory-reloaded 75daf09)
+  - 5af669e17 11-29 20:44 perf(host): port ONE_WALK (Biskwit/VIctory-reloaded 0217262)
+  - bfaae3c7c 11-29 20:43 perf(host): port OFF_LINE (Biskwit/VIctory-reloaded 821867c)
+  - 14094c8fa 11-29 20:42 perf(host): port SUBMIT_SPLIT (Biskwit/VIctory-reloaded d5bd9d8)
+  - 95efd220d 11-29 18:23 Fix git clone command formatting in LINUX_GUIDE.md
+  - 893c913a5 11-29 18:22 Fix profile add command syntax in LINUX_GUIDE.md
+- **furrvi** (furrvi):
+  - adb417c66 11-30 22:13 Launcher 1.0.10: custom builds install their own build tools
+- **klbf** (klbf):
+  - 917cf4144 11-30 22:26 README: thanks list and community wall refreshed
+  - 6b468ca24 11-30 22:25 Missions, revision 23: every PC with blinding light, gone when mesh draws are skipped (a diagnostic, after the Arc
+  - b77a34906 11-30 21:57 Missions, revision 22: the 16 GB pack taken out (much slower on a 16 GB RX 6900 XT)
+  - f8c342b84 11-30 21:46 README: v26.11.24 release candidate (Send to KLBF Lab uploads in one click)
+  - e05e6b6e0 11-30 21:44 Missions, revision 21: every PC, the indoor light as eikkapine's victory-amd runs it (credited), and the NaN guard
+  - 58c90cd5a 11-30 21:31 README: thanks list and community wall refreshed
+  - 167bda720 11-30 21:31 Missions, revision 20: Intel Arc B, does skipping mesh draws stop the crash (a diagnostic, an idea of the ACCELATR
+  - 8c5958528 11-30 21:05 README: v26.11.23 release candidate (v26.11.22 with Report a bug no longer freezing the launcher)
+  - 5bf441532 11-30 21:00 Missions, revision 19: PCs with 16 GB of RAM, the 16 GB pack (an idea of the VIctory-Lite project, credited); Inte
+  - 7e976d9df 11-30 20:58 README: thanks list and community wall refreshed
+  - e69a03089 11-30 20:25 README: v26.11.22 release candidate, the first building blocks for performance
+  - 3eea12cb8 11-30 20:04 Missions, revision 18: Intel Arc B, does VICTORY_RELAY=0 keep you playing longer (a crash trace showed freed comma
+  - 08b631847 11-30 19:25 README: thanks list and community wall refreshed
+  - 90ce2b957 11-30 19:24 Missions, revision 17: the shader pack's run B made twice, the second one kept (the first is slowed by the shaders
+- **leonida** (leonida):
+  - 0b6e0e3bc 11-30 22:21 Merge pull request #2782 from TheGeogeo/d3d12-game-gate
+  - a596adfac 11-30 22:05 Merge pull request #2783 from TheGeogeo/d3d12-ab-compare
+  - 46ea66693 11-30 21:58 gate: untracked files in run.json, under_2_at_s from 60 s in the world (review)
+  - e4318f01f 11-30 21:29 tools: the gate and A/B tools set errors="replace" on stdout
+  - be96bdade 11-30 21:29 tools: the gate and A/B tools set errors="replace" on stdout
+  - d8ca18240 11-30 21:21 Merge remote-tracking branch 'origin/main' into push/main-1130
+  - 3b33420c6 11-30 21:21 Findings: settling copies in the card's memory costs this PC 53 ms a frame; the DLSS output's readers
+  - 1808c4fd7 11-30 21:13 Merge pull request #2780 from bobcatchris/perf/d3d12-ir-unspill-early-out
+  - 643cad411 11-30 21:13 Merge pull request #2726 from bobcatchris/perf/d3d12-structure-given
+  - 810651e15 11-30 21:12 Merge pull request #2773 from bobcatchris/perf/d3d12-shader-ite-lossy-memo
+  - b7934269d 11-30 21:12 Merge pull request #2745 from bobcatchris/perf/d3d12-lower-load-uses
+  - b1ef6eac3 11-30 21:06 Copies in the card's memory may be settled instead of merged under the flights' writes (LEONIDA_MERGE_CARD_COPIES)
+  - c05f43403 11-30 20:57 docs: measuring_fps names no file of another pull request
+  - 22e096e47 11-30 20:52 docs: the gate's command example names no play-script switch as its own (review)
+  - bd5abe5f3 11-30 20:47 Diagnostics: a view placed in the memory of a texture the card wrote is reported whatever copy-back says
+  - 0f86bd594 11-30 20:46 Merge remote-tracking branch 'origin/main' into push/main-1130
+  - 87dea59b6 11-30 20:46 Findings: three list threads against eight on a six-core processor; where DLSS's output goes on Series X
+  - 76b543a09 11-30 20:44 tools: d3d12_ab_compare reads an A/B of the D3D12 runtime (D3D12-AB-COMPARE)
+  - b535fb0dc 11-30 20:39 d3d12: an in-game gate: one command, one run folder, one summary.json (D3D12-GAME-GATE)
+  - 51dbc5b58 11-30 20:20 Merge pull request #2674 from bobcatchris/fix/d3d12-pipeline-cache-concurrent-publish
+- **origin** (origin):
+  - e1251c319 11-30 18:57 Preload with or without frame generation on a new version's first start, and whenever the pipeline book has no pip
+  - 82f59e0d0 11-30 18:56 Merge PR #4231 (a translator update keeps the title's pipeline book; standalone preload stamps the translator)
+  - d2b07206f 11-30 18:37 play: keep title pipeline book across translator updates and stamp standalone preload
+- **publish** (publish):
+  - 864d8a3cd 11-30 20:09 README: first start, translate the shaders first
+  - 5f0a1d5e0 11-30 20:09 Update: three frames ahead by default
+  - bd79bb182 11-30 19:53 Update: the title is told sooner when the card is done
+  - 2b3030f52 11-30 19:26 Update: join at most 4 submissions as one (title waits less for the card)
+- **razda** (razda/archive/metalist-stage3-wip-20261130):
+  - 1db0e30b6 11-30 20:29 Archive Metalist stage3 dirty snapshot 2026-11-30
+  - cf1ae5471 11-29 17:38 fix(gpu): track root_uav writes for safe_diff_send, mirror cross-table textures, and scale streaming catchup
+  - f7e5bceec 11-29 15:56 perf(gpu): 128-bit FreshTable content key, TemplateTable SRV reuse, batched mirror_title_from_listed, and TBL_DIRE
+  - 3d5e949bc 11-29 15:19 perf(stage3.11-p1): fix Deferred::drop upload pool leak, ARX CARD_COMPARE, batched CopyDescriptors/XMem & O(1) XMA
+  - ca797b25b 11-29 08:54 feat(prof): add live 5s PHASE2_FLAGS RED/MID threshold alerts
+  - 8c13ded63 11-29 08:05 feat(prof): full 120-column per-frame CSV telemetry, direct PSO/title/behind wait spans, per-frame OS & RAGE9 HLE 
+- **razda-src** (razda-src/archive/metalist-stage3-wip-20261130):
+  - 1db0e30b6 11-30 20:29 Archive Metalist stage3 dirty snapshot 2026-11-30
+  - cf1ae5471 11-29 17:38 fix(gpu): track root_uav writes for safe_diff_send, mirror cross-table textures, and scale streaming catchup
+  - f7e5bceec 11-29 15:56 perf(gpu): 128-bit FreshTable content key, TemplateTable SRV reuse, batched mirror_title_from_listed, and TBL_DIRE
+  - 3d5e949bc 11-29 15:19 perf(stage3.11-p1): fix Deferred::drop upload pool leak, ARX CARD_COMPARE, batched CopyDescriptors/XMem & O(1) XMA
+  - ca797b25b 11-29 08:54 feat(prof): add live 5s PHASE2_FLAGS RED/MID threshold alerts
+  - 8c13ded63 11-29 08:05 feat(prof): full 120-column per-frame CSV telemetry, direct PSO/title/behind wait spans, per-frame OS & RAGE9 HLE 
+- **tn1** (tn1):
+  - e1251c319 11-30 18:57 Preload with or without frame generation on a new version's first start, and whenever the pipeline book has no pip
+  - 82f59e0d0 11-30 18:56 Merge PR #4231 (a translator update keeps the title's pipeline book; standalone preload stamps the translator)
+  - d2b07206f 11-30 18:37 play: keep title pipeline book across translator updates and stamp standalone preload
+- **vesper** (vesper):
+  - 37555a44a 11-30 22:15 Merge pull request #26 from monte-alt/docs/community-task-focus
+  - ff07e88a5 11-30 22:10 docs: limit current GPU testing to AMD Radeon
+  - b59035a31 11-30 22:06 docs: focus community work on hardware testing and active claims
+  - b262c7377 11-30 21:02 Merge origin/main into v0.9.0 release
+  - 5aea4626d 11-30 21:02 release(v0.9.0): unified HUD/loading screen, benchmark harness, AMD driver-cache isolation, brand kit & docs
+  - 710a73f14 11-30 07:00 perf(vesper-gpu): stop BVH reclaim thrash, break VRAM deadlock, and gate pause-menu HUD metrics
+  - 2b850a463 11-30 06:24 fix(hle,gpu): serialize xmem arrange under physical lock, clear holes on free, and harden watch write races
+  - a8fd1d464 11-30 05:20 feat(telemetry,gameinput): add gameplay-anchored VESPER_INPUT_RECORD / VESPER_INPUT_PLAY for replicable benchmarks
+  - 9572e6e9f 11-30 04:59 fix(gpu): serialize watch remap/free locks, restore in-place Step::Refresh tracking and 200ms hot rest (Phase 2C)
+  - 8292c1451 11-30 03:21 fix(gpu): harden CleanCache epoch invalidations, in-place lifetimes, and resting view gates (Phase 2B)
+  - 0ed41c3cf 11-30 01:15 perf(gpu,hle): Phase 2 O(1) epoch/CleanCache copy skip and BTreeMap split-hole tracking
+  - 2b9b9e7ce 11-30 00:45 perf(gpu,hle): Phase 1D watch hot-rest spiral, remapped lock, and xmem serial batching
+- **xmem** (xmem):
+  - a185b1e6e 11-30 21:14 Merge pull request #41 from PedroRBC/fix-node-probe-rdna2
+  - 577b21b3f 11-30 20:56 gpu: run the ray-tracing node test's probe in a process of its own
+  - 4cce312fc 11-30 20:13 Merge pull request #16 from sarcasm-optional/hud-panel-fit
+  - d2e59caec 11-30 19:55 Merge pull request #22 from ghsali/skip-bink
+  - 0a4aadf4f 11-30 05:27 hle: skip the title's Bink movies on request (VICTORY_SKIP_BINK, off by default)
+  - 7bfa6cddb 11-30 02:35 fix(panel): show full HUD text, add hardware line and F3 move/resize
+- **zortos293_XSEmu** (zortos293_XSEmu/core-v2-victory-forecast):
+  - 29e9cb872 11-30 22:30 core: one pending per pipeline, and only what the forecast starts counts
+  - 389c7f7c0 11-30 22:24 core: a run records the order it draws in and starts a scene's pipelines early
+  - a58775edd 11-30 22:04 Merge pull request #131 from zortos293/core-v2-victory-base
+  - c58444ccd 11-30 22:03 Merge pull request #135 from zortos293/pr-check-base-branch
+  - 94b32b138 11-30 22:03 Merge pull request #134 from zortos293/core-v2-victory-shader-costs
+  - 07b7141c4 11-30 22:03 Merge pull request #136 from zortos293/core-v2-victory-frame-waits
+  - 106d658da 11-30 22:03 Merge pull request #137 from zortos293/core-v2-victory-slow-quiet
+  - 786091493 11-30 22:03 Merge pull request #138 from zortos293/core-v2-victory-giant-lane
+  - dc11c9f28 11-30 22:03 Merge pull request #141 from zortos293/core-v2-victory-skip-label
+  - 49152b5c7 11-30 22:02 Merge pull request #145 from zortos293/core-vram-evict
+  - 1b1761409 11-30 22:02 Merge pull request #142 from zortos293/core-inplace-late
+  - 3e9ea7cdb 11-30 22:02 Merge pull request #139 from zortos293/core-vram-evict
+  - 01db6affa 11-30 22:01 Merge pull request #144 from zortos293/core-upload-census
+  - ddc617946 11-30 21:56 core: the upload memory line counts the staging pool's blocks out of its rest too
+  - 0797d8625 11-30 21:54 core: the upload memory line: write-combined memory beside the pools and spares that hold it
+  - 49381ec17 11-30 21:46 core: a part that writes title memory in place is not joined with one that reads it
+  - 27778efb8 11-30 21:42 core: title buffers in place under late wait (VICTORY_INPLACE=2), their shader writes told to the flights
+  - 878d30e2b 11-30 21:38 core: the overlay says why a draw was skipped
+  - 2362bb654 11-30 21:26 core: drop the working-set and mapped-file trims, and ask the card first for every host texture
+  - 1369b9132 11-30 21:01 core: guest in place keeps one cap for both paths, and no title buffers above 4 GiB under late wait

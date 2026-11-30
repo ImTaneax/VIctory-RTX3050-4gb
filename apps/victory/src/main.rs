@@ -113,6 +113,9 @@ enum Command {
     /// of the translator or the driver. Goes on where it was stopped.
     #[cfg(windows)]
     Warm {
+        /// The title's folder (optional): its shaders are translated into
+        /// the cache first, as `shaders` does. Launchers (XSEmu) pass it.
+        paths: Vec<PathBuf>,
         /// Processes at once (default: two thirds of the logical cores).
         #[arg(long)]
         jobs: Option<usize>,
@@ -128,6 +131,22 @@ enum Command {
         /// (What the processes it starts are given.)
         #[arg(long, hide = true)]
         these: Option<String>,
+    },
+    /// Preload, as VIctory-NVIDIA's: `shaders` over the title's folder, then
+    /// `warm`; for launchers that call it before the first start.
+    #[cfg(windows)]
+    Preload {
+        /// The title's folder.
+        paths: Vec<PathBuf>,
+        /// Threads and processes for each step (default: each step's own).
+        #[arg(long)]
+        jobs: Option<usize>,
+        /// Only the pipelines earlier runs drew with.
+        #[arg(long, conflicts_with = "all")]
+        used: bool,
+        /// Every known pipeline (the default here as well).
+        #[arg(long)]
+        all: bool,
     },
     /// Prepare, map and bind a title executable; with --execute, run it.
     Run {
@@ -215,9 +234,26 @@ fn main() -> Result<()> {
             }
             translate::run(paths, validate, pipelines, list, jobs)
         }
-        Command::Shaders { paths, jobs } => translate::precompile(paths, jobs),
+        Command::Shaders { paths, jobs } => {
+            host_shaders_env();
+            translate::precompile(paths, jobs)
+        }
         #[cfg(windows)]
-        Command::Warm { jobs, limit, again, used, these } => warm::run(jobs, limit, again, used, these),
+        Command::Warm { paths, jobs, limit, again, used, these } => {
+            if !paths.is_empty() && these.is_none() {
+                host_shaders_env();
+                translate::precompile(paths, jobs)?;
+            }
+            warm::run(jobs, limit, again, used, these)
+        }
+        #[cfg(windows)]
+        Command::Preload { paths, jobs, used, all } => {
+            host_shaders_env();
+            if !paths.is_empty() {
+                translate::precompile(paths, jobs)?;
+            }
+            warm::run(jobs, None, false, used && !all, None)
+        }
         Command::Run {
             exe,
             unimplemented,
@@ -233,6 +269,18 @@ fn main() -> Result<()> {
         Command::Replay(options) => replay::run(options),
         Command::Config => show_config(),
     }
+}
+
+/// What a translation for this PC's card needs before shaders are made:
+/// `VICTORY_VIEW_LIMIT` and `VICTORY_HOST_WAVE` as `translate` reads them,
+/// the wave 32 lanes when unset (NVIDIA cards, this fork's target: their
+/// waves are 32 lanes, and pipelines asking for 64 are refused).
+fn host_shaders_env() {
+    if let Some(n) = std::env::var("VICTORY_VIEW_LIMIT").ok().and_then(|v| v.parse().ok()) {
+        victory_shader::emit::set_view_heap_limit(n);
+    }
+    let wave = std::env::var("VICTORY_HOST_WAVE").ok().and_then(|v| v.parse().ok()).unwrap_or(32);
+    victory_shader::emit::set_host_max_wave(wave);
 }
 
 fn show_config() -> Result<()> {

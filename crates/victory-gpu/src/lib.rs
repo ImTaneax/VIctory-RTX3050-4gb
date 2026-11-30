@@ -117,6 +117,12 @@ pub use host::on_failure;
 
 /// Whether `switch` is on now, if it is one of those `VICTORY_AB` turns on and
 /// off while the title runs (`ab`).
+/// Whether A/B switch `switch` is on now, if `VICTORY_AB` names it (in any
+/// build): for switches of other crates.
+pub fn ab_on(switch: &str) -> Option<bool> {
+    ab::bit(switch).map(ab::on)
+}
+
 #[cfg(all(windows, feature = "diagnostics"))]
 pub fn switched(switch: &str) -> Option<bool> {
     ab::pick(switch)
