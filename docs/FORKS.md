@@ -45,3 +45,5 @@ entry of 03:10 (30.11.).
 - ITzNomadic/VIctory v0.4.0 (ce8f46eb, 2026-11-29): RDNA1 bring-up branch, one 3,258-line commit (async compute relay, PreludeBatch, CAS/AF); not ported: AMD-specific, async compute reset this card before.
 
 - 2026-11-30 15:45: foxhound unchanged since 7281175 (launcher tiers: under 10 GB Series S + DLSS Performance). Re-measured on our build: Performance 6.5 vs Balanced 7.5-7.6 median on the same walk, card ~65% busy on average: not taken.
+
+- 2026-11-30 23:55: AirKyzzZ/VIctory-NVIDIA (user link): main equals trustno1 VIctory-NVIDIA main (c71899d9e); own branch fix/procmem-named-count only corrects a process-memory log count (procmem.rs, 1 line): nothing to port.

@@ -3898,10 +3898,21 @@ fn relay_worker() {
                     .collect();
                 // SAFETY: a plain query.
                 let completed = unsafe { host.fence.GetCompletedValue() };
-                let n = landable(&fences, completed);
+                let mut n = landable(&fences, completed);
                 if n == 0 {
                     // The first thing is a flight the card has not run.
                     break Err(fences[0].unwrap_or(0));
+                }
+                // `VICTORY_RELAY_EACH` (on; `=0`: all at once): up to and with the first
+                // signal the title waits for, not everything the card has run:
+                // the title is told when the flights ahead of its signal have
+                // landed, not those after it too (it polled 32-81 ms a frame
+                // for the card on a walk, bench/tl4).
+                // (Two A/B walks: 5 of 6 comparable pairs faster, mean -8 ms.)
+                if crate::toggled!("VICTORY_RELAY_EACH")
+                    && let Some(at) = line.line.iter().take(n).position(|l| matches!(l, Late::Signal(..)))
+                {
+                    n = at + 1;
                 }
                 line.settling = true;
                 let items: Vec<Late> = line.line.drain(..n).collect();

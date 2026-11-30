@@ -34,6 +34,7 @@ What changed it (each measured, most in A/B runs inside one session; `bench/nigh
 - A texture slot a draw reads through a table takes the texture queue's lock only when it is queued (`VICTORY_TABLED_BITS`; also fixes queue bits the remap paths never set): 4 of 6 A/B pairs faster, mean -7 ms a frame.
 - Diagnostics build compiles again (`cargo build --profile diag -p victory --features diagnostics`); it names what the submitting thread waits for (the longest stalls: buffer copies done on the card whose destination a later step reads on the CPU).
 - At most 4 of the title's submissions are prepared as one (was 16, `VICTORY_JOIN_FEWER`): joined parts are reported done only when the last has run, and a thread timeline showed the title polling up to 81 ms a frame for that. Two A/B walks: 5 of 6 comparable pairs faster, up to 238 -> 172 ms a frame.
+- The landing thread tells the title as soon as the work ahead of its signal has landed, instead of after everything the card finished (`VICTORY_RELAY_EACH`): two A/B walks, 5 of 6 comparable pairs faster, mean -8 ms a frame.
 
 Still the limit: RAM. The process holds 14-17 GB on a 16 GB machine and pages from the SSD while walking; 30 fps is not reached yet.
 
