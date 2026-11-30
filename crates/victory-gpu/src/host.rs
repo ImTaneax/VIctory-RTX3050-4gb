@@ -3480,6 +3480,15 @@ fn joins_asked() -> (usize, usize) {
     if let Some(on) = crate::ab::pick("VICTORY_JOIN_PARTS") {
         return (if on { 8 } else { 1 }, lists);
     }
+    // `VICTORY_JOIN_FEWER` (on; `=0`: as many as asked): at most 4 parts as one. Parts
+    // joined are told done together, when the last has run: on a walk the
+    // title's render thread polled (Sleep) 32-81 ms a frame for the card, and
+    // 13-41 ms of the longest gaps between a part ending on the card and the
+    // title being told lay under "the line: submissions joined" (bench/tl4).
+    // (Two A/B walks: 5 of 6 comparable pairs faster, 238 -> 172 ms the most.)
+    if crate::toggled!("VICTORY_JOIN_FEWER") {
+        return (parts.min(4), lists);
+    }
     (parts, lists)
 }
 

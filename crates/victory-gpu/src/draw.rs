@@ -4358,6 +4358,8 @@ impl State {
             if let Some(t) = tk {
                 crate::cost::add(14, t);
                 crate::cost::count(15, u64::from(n));
+                crate::cost::count(22, (0..n).filter(|&k| group.entry(k).is_some()).count() as u64);
+                crate::cost::count(23, selected.len() as u64);
             }
             made.push((slot, first * 32));
         }

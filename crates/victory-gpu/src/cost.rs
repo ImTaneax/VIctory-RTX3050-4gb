@@ -4,7 +4,7 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
-pub(crate) const NAMES: [&str; 22] = [
+pub(crate) const NAMES: [&str; 24] = [
     "early_textures",
     "tables",
     "memory_ready",
@@ -27,9 +27,11 @@ pub(crate) const NAMES: [&str; 22] = [
     "s_unlisted",
     "i_batch_refresh",
     "i_batched",
+    "t_used_entries(count)",
+    "t_selected(count)",
 ];
-static NS: [AtomicU64; 22] = [const { AtomicU64::new(0) }; 22];
-static N: [AtomicU64; 22] = [const { AtomicU64::new(0) }; 22];
+static NS: [AtomicU64; 24] = [const { AtomicU64::new(0) }; 24];
+static N: [AtomicU64; 24] = [const { AtomicU64::new(0) }; 24];
 
 /// Counts `n` under step `i` (no time).
 pub(crate) fn count(i: usize, n: u64) {
