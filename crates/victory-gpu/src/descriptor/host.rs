@@ -13,6 +13,11 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 use super::{VIEW_TAG, View, view_at};
 use crate::host::host;
 
+/// A resource's interface pointer, as [`HostHeap::kept_raw`] holds it.
+fn raw_of(resource: &ID3D12Resource) -> usize {
+    windows::core::Interface::as_raw(resource) as usize
+}
+
 /// A set of a heap's slots, a bit for each: no lock (a pass that went through
 /// a set of 70,000 under its lock kept everyone who writes slots waiting for
 /// 5 ms of a frame, timeline thin-6).
@@ -171,6 +176,12 @@ pub(crate) struct HostHeap {
     /// waited for most (5.6 % of their time, profile waits-1: each descriptor
     /// made for a draw takes it, and lets go of what the slot held under it).
     kept: Box<[Mutex<Option<ID3D12Resource>>]>,
+    /// What each slot of `kept` holds (its interface pointer; 0: nothing),
+    /// written under the slot's lock and read without it: a draw's slot
+    /// mostly gets what it holds already, and the lock, a reference of the
+    /// resource taken and one let go, are four atomic writes to lines the
+    /// recording threads share (0.2 of a core of theirs while driving).
+    kept_raw: Box<[std::sync::atomic::AtomicUsize]>,
     /// Where the search for free dynamic slots starts, and which are taken
     /// (by lists not yet reset).
     next: Mutex<(u32, Vec<bool>)>,
@@ -1632,6 +1643,7 @@ impl HostHeap {
             waiting: Mutex::default(),
             away: Mutex::default(),
             kept: (0..count + extra).map(|_| Mutex::new(None)).collect(),
+            kept_raw: (0..count + extra).map(|_| std::sync::atomic::AtomicUsize::new(0)).collect(),
             next: Mutex::new((0, vec![false; extra as usize])),
             free: std::sync::atomic::AtomicU32::new(extra),
             too_long: std::sync::atomic::AtomicU32::new(u32::MAX),
@@ -2075,7 +2087,7 @@ impl HostHeap {
             return false;
         }
         let _made = self.made.lock(index);
-        self.made.get(index) == Some(key) && self.kept_in(index).is_some()
+        self.made.get(index) == Some(key) && !self.keeps(index, None)
     }
 
     /// Levels on demand (`crate::tiles`): makes again the host slots of the
@@ -2982,16 +2994,19 @@ impl HostHeap {
 
     /// Slot `index` now views `resource` (or nothing of the host's).
     fn keep(&self, index: u32, resource: Option<ID3D12Resource>) {
+        if self.keeps(index, resource.as_ref()) {
+            return;
+        }
         let Some(slot) = self.kept.get(index as usize) else {
             return;
         };
         let old = {
-            use windows::core::Interface;
             let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
             // The same again: nothing to retire.
-            if slot.as_ref().map(Interface::as_raw) == resource.as_ref().map(Interface::as_raw) {
+            if slot.as_ref().map(raw_of) == resource.as_ref().map(raw_of) {
                 return;
             }
+            self.kept_raw[index as usize].store(resource.as_ref().map_or(0, raw_of), std::sync::atomic::Ordering::Relaxed);
             std::mem::replace(&mut *slot, resource)
         };
         // A running submission may still read the old resource through
@@ -3001,23 +3016,20 @@ impl HostHeap {
         }
     }
 
-    /// As [`HostHeap::keep`], borrowing `resource`: a slot that holds the
-    /// same object already returns without a clone (`AddRef`/`Release`).
-    /// From RAZDA4A-XEN 0a68f4ac (mint17).
+    /// Whether slot `index` holds `resource` already (or is no slot), seen
+    /// without its lock ([`HostHeap::kept_raw`]). A slot held, it stays
+    /// held until changed: its pointer is not another's while seen.
+    fn keeps(&self, index: u32, resource: Option<&ID3D12Resource>) -> bool {
+        self.kept_raw
+            .get(index as usize)
+            .is_none_or(|seen| seen.load(std::sync::atomic::Ordering::Relaxed) == resource.map_or(0, raw_of))
+    }
+
+    /// [`HostHeap::keep`] of a resource held elsewhere: taken only if the
+    /// slot holds another.
     fn keep_ref(&self, index: u32, resource: Option<&ID3D12Resource>) {
-        let Some(slot) = self.kept.get(index as usize) else {
-            return;
-        };
-        let old = {
-            use windows::core::Interface;
-            let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
-            if slot.as_ref().map(Interface::as_raw) == resource.map(Interface::as_raw) {
-                return;
-            }
-            std::mem::replace(&mut *slot, resource.cloned())
-        };
-        if let Some(old) = old {
-            crate::host::retire_resource(old);
+        if !self.keeps(index, resource) {
+            self.keep(index, resource.cloned());
         }
     }
 
