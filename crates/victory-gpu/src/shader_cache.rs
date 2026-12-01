@@ -69,6 +69,7 @@ fn build() -> [u8; 32] {
             "VICTORY_WAVE_DEEP_SKIPS",
             "VICTORY_WAVE_OWN_BITS",
             "VICTORY_WAVE_LOCAL",
+            "VICTORY_CODE_TABLE_PRIVATE",
             "VICTORY_F16_NEAREST",
             "VICTORY_HELPER_OWN",
             "VICTORY_FIRSTLANE_OWN",
@@ -282,6 +283,14 @@ fn encode(s: &HostShader) -> Vec<u8> {
     }
     // (The UINT half views of the old translator: none with upstream's.)
     word(&mut out, 0);
+    // Program constant table (if present): appended last so entries written
+    // before it existed still decode.
+    if !s.code_table.is_empty() {
+        word(&mut out, s.code_table.len() as u32);
+        for &v in &s.code_table {
+            word(&mut out, v);
+        }
+    }
     out
 }
 
@@ -354,6 +363,14 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
     for _ in 0..n {
         let _ = (r.word()?, r.word()?);
     }
+    let mut code_table = Vec::new();
+    if !r.0.is_empty() {
+        let n = r.word()? as usize;
+        code_table.reserve(n.min(1 << 16));
+        for _ in 0..n {
+            code_table.push(r.word()?);
+        }
+    }
     r.0.is_empty().then_some(HostShader {
         stage,
         dxil,
@@ -364,6 +381,7 @@ fn decode(bytes: &[u8]) -> Option<HostShader> {
         root_srvs,
         root_uavs,
         root_indexed_views,
+        code_table,
     })
 }
 
@@ -398,6 +416,7 @@ mod tests {
                 byte_offset: 32,
                 shift: 5,
             }],
+            code_table: vec![7, 0xdead_beef],
         }
     }
 
@@ -450,6 +469,10 @@ mod tests {
     fn entries_round_trip_and_reject_damage() {
         let bytes = encode(&shader());
         assert_eq!(decode(&bytes), Some(shader()));
+        let mut with_table = shader();
+        with_table.code_table = vec![0x1122_3344, 0x5566_7788, 0xdead_beef];
+        let table_bytes = encode(&with_table);
+        assert_eq!(decode(&table_bytes), Some(with_table));
         assert_eq!(decode(&bytes[..bytes.len() - 1]), None);
         assert_eq!(decode(&[bytes.as_slice(), &[0]].concat()), None);
         assert_eq!(decode(b"VSH0"), None);
