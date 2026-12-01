@@ -19,6 +19,8 @@ fn memory_status() -> Option<MEMORYSTATUSEX> {
 // The texture sweep may run for seconds inside a single submitted frame.
 static NEXT_COMMIT_SAMPLE: AtomicU64 = AtomicU64::new(0);
 static AVAILABLE_COMMIT: AtomicU64 = AtomicU64::new(u64::MAX);
+static AVAILABLE_PHYSICAL: AtomicU64 = AtomicU64::new(u64::MAX);
+static PHYSICAL_STAGING_DEFERRALS: AtomicU64 = AtomicU64::new(0);
 static RETRY_UPLOAD_AT: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) fn allocation_error(error: &windows::core::Error) {
@@ -51,6 +53,7 @@ fn sample_commit(now: u64) -> u64 {
             .is_ok()
         && let Some(status) = memory_status()
     {
+        AVAILABLE_PHYSICAL.store(status.ullAvailPhys, Ordering::Relaxed);
         AVAILABLE_COMMIT.store(status.ullAvailPageFile, Ordering::Relaxed);
     }
     AVAILABLE_COMMIT.load(Ordering::Relaxed)
@@ -89,6 +92,36 @@ pub(crate) fn allow_staging_growth(bake: bool) -> bool {
         return false;
     }
     has_growth_reserve(sample_commit(now), bake)
+}
+
+fn fits_physical_staging(available: u64, reserve: u64, bytes: u64) -> bool {
+    reserve == 0 || available >= reserve.saturating_add(bytes)
+}
+
+/// Experimental floor for new speculative uploads, independent of commit.
+/// The sampled physical memory is an admission estimate, not a reservation.
+pub(crate) fn allow_physical_staging_growth(bytes: u64) -> bool {
+    static RESERVE: OnceLock<u64> = OnceLock::new();
+    let reserve = *RESERVE.get_or_init(|| {
+        std::env::var("VICTORY_STAGING_RAM_RESERVE_MB")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .and_then(|mib| mib.checked_mul(MIB))
+            .unwrap_or(0)
+    });
+    if reserve == 0 {
+        return true;
+    }
+    sample_commit(crate::host::coarse_ms());
+    let available = AVAILABLE_PHYSICAL.load(Ordering::Relaxed);
+    if fits_physical_staging(available, reserve, bytes) {
+        return true;
+    }
+    let count = PHYSICAL_STAGING_DEFERRALS.fetch_add(1, Ordering::Relaxed) + 1;
+    if count.is_power_of_two() {
+        tracing::info!(count, available, reserve, bytes, "physical RAM reserve deferred speculative texture staging");
+    }
+    false
 }
 
 pub(crate) fn limited_host_ram() -> bool {
@@ -272,6 +305,14 @@ pub(crate) fn prefetch_limit(bytes: u64, pressure: bool, critical: bool, limited
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn physical_staging_accounts_for_the_new_allocation() {
+        assert!(fits_physical_staging(0, 0, 16 * MIB));
+        assert!(fits_physical_staging(784 * MIB, 768 * MIB, 16 * MIB));
+        assert!(!fits_physical_staging(784 * MIB - 1, 768 * MIB, 16 * MIB));
+        assert!(!fits_physical_staging(784 * MIB, 768 * MIB, 24 * MIB));
+    }
 
     #[test]
     fn bake_and_lookahead_leave_room_for_live_game_allocations() {

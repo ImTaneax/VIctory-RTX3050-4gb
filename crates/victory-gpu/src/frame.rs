@@ -168,7 +168,7 @@ pub(crate) extern "system" fn wait(
         // Tokens count frames (consecutive), not ticks.
         let frame = FRAME.fetch_add(1, Ordering::Relaxed) + 1;
         #[cfg(windows)]
-        pacing::frame();
+        pacing::frame(frame);
         if !token.is_null() {
             // SAFETY: checked non-null; the title passes its token.
             unsafe { token.write(frame) };
@@ -391,7 +391,7 @@ pub(crate) mod pacing {
         )
     }
 
-    pub(crate) fn frame() {
+    pub(crate) fn frame(token: u64) {
         let now = Instant::now();
         let spikes = super::spike::on();
         let mut w = WINDOW.lock().unwrap_or_else(|e| e.into_inner());
@@ -407,7 +407,19 @@ pub(crate) mod pacing {
             Default::default()
         };
         if let Some(last) = w.last.replace(now) {
-            let ms = now.duration_since(last).as_secs_f32() * 1e3;
+            let interval = now.duration_since(last);
+            let ms = interval.as_secs_f32() * 1e3;
+            // Opt-in raw intervals for a manually or visually delimited
+            // benchmark. Keep long stalls that the live summary filters out.
+            static TRACE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+            if *TRACE.get_or_init(|| std::env::var_os("VICTORY_FRAME_TRACE").is_some_and(|v| v == "1")) {
+                tracing::info!(
+                    target: "victory_frame_trace",
+                    token,
+                    interval_us = interval.as_micros() as u64,
+                    "title origin interval"
+                );
+            }
             // (menus, loading and pauses longer than 2 s are not play)
             if ms < 2000.0 {
                 w.ms.push(ms);

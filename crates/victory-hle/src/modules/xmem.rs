@@ -1355,12 +1355,19 @@ fn map_stats(began: std::time::Instant) {
     MAP_STATS[2].fetch_add(1, Ordering::Relaxed);
     MAP_STATS[3].fetch_add(ns, Ordering::Relaxed);
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
-    let mut last = LAST.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    // Counters have already been recorded. Never stall the title's next
+    // mapping for another caller's log output or optional address-space census.
+    let mut last = match LAST.try_lock() {
+        Ok(last) => last,
+        Err(std::sync::TryLockError::WouldBlock) => return,
+        Err(std::sync::TryLockError::Poisoned(err)) => err.into_inner(),
+    };
     if last.is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(10)) {
         return;
     }
     *last = Some(std::time::Instant::now());
     let [one, one_ns, all, all_ns] = [0, 1, 2, 3].map(|i| MAP_STATS[i].swap(0, Ordering::Relaxed));
+    let [map_ns, after_ns, unmap_ns, before_ns] = [0, 1, 2, 3].map(|i| MAP_SPLIT[i].swap(0, Ordering::Relaxed));
     // Beside the mapping time, the memory pressure it may wait behind (the
     // kernel trims and faults pages under the address-space lock the map
     // and unmap calls take): our private bytes and working set, the page
@@ -1396,10 +1403,10 @@ fn map_stats(began: std::time::Instant) {
         "page-mapping copies since the last line: {all} calls in {:.1} ms, of them {one} a range at a time in {:.1} ms (VICTORY_MAP_HELD: the locks once a call); all mapping: map calls {:.1} ms, notes after {:.1} ms, unmap calls {:.1} ms, notes before {:.1} ms",
         all_ns as f64 / 1e6,
         one_ns as f64 / 1e6,
-        MAP_SPLIT[0].swap(0, Ordering::Relaxed) as f64 / 1e6,
-        MAP_SPLIT[1].swap(0, Ordering::Relaxed) as f64 / 1e6,
-        MAP_SPLIT[2].swap(0, Ordering::Relaxed) as f64 / 1e6,
-        MAP_SPLIT[3].swap(0, Ordering::Relaxed) as f64 / 1e6
+        map_ns as f64 / 1e6,
+        after_ns as f64 / 1e6,
+        unmap_ns as f64 / 1e6,
+        before_ns as f64 / 1e6
     );
 }
 
