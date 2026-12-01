@@ -29,8 +29,11 @@ extern "system" fn create_device(
 /// then the process ends as the console ends a title.
 #[cfg(windows)]
 fn host_gpu_failed(what: &str) -> ! {
+    use std::io::Write;
     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
     victory_loader::log_crash(&format!("VIctory: host GPU failure: {what}"));
+    let _ = std::io::stderr().flush();
+    let _ = std::io::stdout().flush();
     const DXGI_ERROR_DEVICE_REMOVED: u32 = 0x887A_0005;
     // SAFETY: ends our own process.
     unsafe { TerminateProcess(GetCurrentProcess(), DXGI_ERROR_DEVICE_REMOVED) };
