@@ -6200,6 +6200,9 @@ impl Host {
                 }
                 None => crate::watch::ask_once(&ranges),
             }
+            // The view memory its lists refresh, guarded in one go (`crate::watch::guard_ahead`):
+            // the refreshes then find it published.
+            crate::watch::guard_ahead(&guarded_refreshes(runs));
             #[cfg(feature = "diagnostics")]
             split.part(0);
             stage.next("submit: title bytes under flights' writes");
@@ -8267,6 +8270,22 @@ static SPLIT: [std::sync::atomic::AtomicU64; 16] = [const { std::sync::atomic::A
 /// those known to copy nothing, and those done on several threads.
 #[cfg(feature = "diagnostics")]
 static FLUSHES: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+
+/// The ranges `(start, end)` the steps of `runs` refresh of copies of view memory, which they guard
+/// ([`crate::shadow::Shadow::guarded_copy`]): what [`crate::watch::guard_ahead`] guards in one go.
+fn guarded_refreshes(runs: &[&HostList]) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    for list in runs {
+        for step in &list.deferred().copies {
+            if let Step::Refresh(shadow, at, len) = step
+                && shadow.guarded_copy()
+            {
+                out.push((*at, *at + *len));
+            }
+        }
+    }
+    out
+}
 
 /// Counts into [`SPLIT`].
 #[cfg(feature = "diagnostics")]
