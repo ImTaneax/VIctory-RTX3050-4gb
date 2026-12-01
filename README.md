@@ -1,5 +1,7 @@
 # VIctory-RTX3050-4gb
 
+**Join the Discord:** https://discord.gg/Yzxr2bhp4z (setup help, bug reports, test results, updates; the server is still being built)
+
 An NVIDIA 4 GB VRAM / 16 GB RAM laptop-tuned fork of [VIctory](https://github.com/Marvisak/VIctory), a compatibility layer that runs an Xbox Series S title natively on Windows from files the user supplies.
 
 **This repository contains no game files, code or assets.** You need your own copy of the game. It is not affiliated with or endorsed by the game's developer or publisher.
