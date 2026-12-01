@@ -54,19 +54,27 @@ pub(crate) fn room(memory: Option<[u64; 4]>) {
         pool.reclaim(tick, limit, true);
     }
     if let Ok(mut pool) = STAGING.try_lock() {
-        let cap = if crate::residency::very_low_ram() {
-            limit.min(4)
-        } else {
-            limit
-        };
-        let staging_limit = if crate::residency::critical_commit() {
-            0
-        } else if pressure {
-            cap.min(2)
-        } else {
-            cap
-        };
+        let staging_limit = staging_spares(
+            limit,
+            crate::residency::critical_commit(),
+            pressure,
+            crate::residency::limited_host_ram(),
+        );
         pool.reclaim(tick, staging_limit, true);
+    }
+}
+
+fn staging_spares(limit: usize, critical: bool, pressure: bool, limited_ram: bool) -> usize {
+    if critical {
+        0
+    } else if pressure {
+        1
+    } else if limited_ram {
+        // 32 GB of RAM or less (including 16 GB laptops): keep at most 2 staging blocks.
+        limit.min(2)
+    } else {
+        // Never keep more staging blocks (PC RAM) than STAGING_KEPT.
+        STAGING_KEPT.min(limit)
     }
 }
 
@@ -94,6 +102,14 @@ fn spares(memory: Option<[u64; 4]>, keep: bool) -> usize {
             } else {
                 12
             }
+        }
+        // On <= 6 GiB cards (4 GB laptops), release empty texture blocks immediately
+        // once VRAM reaches 85% instead of pinning 32 MiB of idle spare heaps.
+        Some([budget, used, ..])
+            if (MIN_REAL_BUDGET..=SIX_GIB).contains(&budget)
+                && u128::from(used) * 100 >= u128::from(budget) * 85 =>
+        {
+            0
         }
         _ => SPARE,
     }
@@ -870,8 +886,13 @@ mod tests {
         assert_eq!(ahead_default(Some(8 * GIB)), 6);
         assert_eq!(ahead_default(Some(24 * GIB)), 12);
         assert_eq!(spares(Some([100, 85, 0, 0]), true), SPARE);
+        assert_eq!(spares(Some([4 * GIB, 3500 << 20, 0, 0]), true), 0);
         assert_eq!(spares(Some([100, 10, 0, 0]), false), SPARE);
         assert_eq!(spares(None, true), SPARE);
+        assert_eq!(staging_spares(SPARE_KEPT, true, false, false), 0);
+        assert_eq!(staging_spares(SPARE_KEPT, false, true, false), 1);
+        assert_eq!(staging_spares(SPARE_KEPT, false, false, true), 2);
+        assert_eq!(staging_spares(SPARE_KEPT, false, false, false), STAGING_KEPT);
     }
 
     #[test]
