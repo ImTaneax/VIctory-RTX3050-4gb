@@ -425,13 +425,35 @@ fn holder(writers: &[Writer], from: usize, to: usize) -> Result<Arc<Shadow>, &'s
     Ok(shadow)
 }
 
+/// [`does_of`]'s lists. Their memory goes back to the thread when they are
+/// dropped and is used again by the next: a submission has tens of thousands
+/// of steps, and lists that large come from the system and go back to it,
+/// each growth and release a call that waits for the process's
+/// address-space lock (which the title's page mapping waits for too).
+struct Lists {
+    does: Vec<Does>,
+    steps: Vec<(usize, usize)>,
+}
+
+thread_local! {
+    static KEPT_LISTS: std::cell::Cell<(Vec<Does>, Vec<(usize, usize)>)> = const { std::cell::Cell::new((Vec::new(), Vec::new())) };
+}
+
+impl Drop for Lists {
+    fn drop(&mut self) {
+        let (mut does, mut steps) = (std::mem::take(&mut self.does), std::mem::take(&mut self.steps));
+        does.clear();
+        steps.clear();
+        KEPT_LISTS.set((does, steps));
+    }
+}
+
 /// What the steps of `runs` do, and which step each is (its list by address,
 /// its place in it). `written`: what flights may write.
-fn does_of(written: &[(usize, usize)], runs: &[&HostList]) -> (Vec<Does>, Vec<(usize, usize)>) {
-    let mut does = Vec::new();
-    // Which step each is. One list's lock at a time: a submission may
-    // name a list twice.
-    let mut steps = Vec::new();
+fn does_of(written: &[(usize, usize)], runs: &[&HostList]) -> Lists {
+    let (mut does, mut steps) = KEPT_LISTS.take();
+    // `steps`: which step each is. One list's lock at a time: a submission
+    // may name a list twice.
     for list in runs {
         for (i, step) in list.deferred().copies.iter().enumerate() {
             does.push(match step {
@@ -473,7 +495,7 @@ fn does_of(written: &[(usize, usize)], runs: &[&HostList]) -> (Vec<Does>, Vec<(u
             steps.push((std::ptr::from_ref::<HostList>(list) as usize, i));
         }
     }
-    (does, steps)
+    Lists { does, steps }
 }
 
 /// With flights in the air: before which of `runs` the submission is cut so
@@ -491,7 +513,8 @@ pub(super) fn cut_for(runs: &[&HostList]) -> Option<usize> {
     }
     let written = line().written.clone();
     blocked_by(&written, runs, false)?;
-    let (does, steps) = does_of(&written, runs);
+    let lists = does_of(&written, runs);
+    let (does, steps) = (&lists.does, &lists.steps);
     let mut behind = None;
     if plan(&does, stage(), true, &mut behind) != Err(BEHIND_PLACED) {
         return None;
@@ -740,8 +763,9 @@ impl Host {
 
     fn take_steps(&self, written: &[(usize, usize)], runs: &[&HostList]) -> Result<Option<Taken>, &'static str> {
         let mut spent = crate::timeline::span("steps on the card: chosen");
-        let (does, steps) = does_of(written, runs);
-        let chosen = plan(&does, stage(), placed_order(), &mut None)?;
+        let lists = does_of(written, runs);
+        let (does, steps) = (&lists.does, &lists.steps);
+        let chosen = plan(does, stage(), placed_order(), &mut None)?;
         if chosen.is_empty() {
             return Ok(None);
         }
