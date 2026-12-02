@@ -77,6 +77,9 @@ fn build() -> [u8; 32] {
             "VICTORY_MESH_OUTPUT_STRICT",
             "VICTORY_BVH_FENCES",
             "VICTORY_BVH_BOUNDS",
+            "VICTORY_GUARD_LIVENESS",
+            "VICTORY_LDS_BATCH",
+            "VICTORY_PAIR_FIRST",
         ] {
             bytes.extend_from_slice(name.as_bytes());
             bytes.push(b'=');
