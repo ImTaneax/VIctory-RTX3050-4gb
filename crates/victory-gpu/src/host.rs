@@ -10526,6 +10526,16 @@ impl Host {
     /// the common state (buffers move out of it implicitly).
     #[track_caller]
     pub(crate) fn shared_buffer(&self, size: u64) -> Option<(ID3D12Resource, *mut u8)> {
+        if size == crate::ahead::SIZE
+            && let Some(made) = crate::ahead::shared()
+        {
+            return Some(made);
+        }
+        self.shared_buffer_now(size)
+    }
+
+    #[track_caller]
+    pub(crate) fn shared_buffer_now(&self, size: u64) -> Option<(ID3D12Resource, *mut u8)> {
         let at = std::panic::Location::caller();
         MADE[2].fetch_add(1, Ordering::Relaxed);
         MADE[3].fetch_add(size, Ordering::Relaxed);
@@ -10681,6 +10691,16 @@ impl Host {
     /// execution may read, starting in the common state.
     #[track_caller]
     pub(crate) fn uav_buffer(&self, size: u64) -> Option<ID3D12Resource> {
+        if size == crate::ahead::SIZE
+            && let Some(made) = crate::ahead::card_if_ready()
+        {
+            return Some(made);
+        }
+        self.uav_buffer_now(size)
+    }
+
+    #[track_caller]
+    pub(crate) fn uav_buffer_now(&self, size: u64) -> Option<ID3D12Resource> {
         let at = std::panic::Location::caller();
         MADE[4].fetch_add(1, Ordering::Relaxed);
         MADE[5].fetch_add(size, Ordering::Relaxed);
