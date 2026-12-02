@@ -246,6 +246,9 @@ void keep(uint3 at : SV_DispatchThreadID) {
         float3 c = max(radiance[p], 0.0);
         c = any(isnan(c)) || any(isinf(c)) ? 0.0 : c;
         // Lamps and glints count, but not for everything.
+#ifdef CLEAN
+        c = min(c, float3(30.0, 30.0, 30.0));
+#endif
         sum += c / max(1.0, dot(c, LUMA) / 20.0);
     }
     cells[at.y * CX + at.x] = float4(sum / 25.0, 1.0);
@@ -258,8 +261,12 @@ void mean() {
     float4 was = cells[CELLS];
     float3 now = sum / CELLS;
     float a = max(dot(now, LUMA), 1e-5), b = max(dot(was.rgb, LUMA), 1e-5);
-    bool jumped = jump > 0.0 && max(a / b, b / a) > jump;
-    cells[CELLS] = float4(was.a > 0.0 ? lerp(was.rgb, now, jumped ? 1.0 : follow) : now, 1.0);
+    float share = (jump > 0.0 && max(a / b, b / a) > jump) ? 1.0 : follow;
+    float3 updated = was.a > 0.0 ? lerp(was.rgb, now, share) : now;
+#ifdef CLEAN
+    updated = min(updated, 2.0);
+#endif
+    cells[CELLS] = float4(updated, 1.0);
 }
 #endif
 
@@ -325,6 +332,9 @@ void clear_air(uint3 at : SV_DispatchThreadID) {
     if (floor_val > 0.0) {
         cap = max(cap, floor_val * 0.05);
     }
+#ifdef CLEAN
+    cap = min(cap, 0.5);
+#endif
     float3 c = scattered[at];
     if (any(isnan(c)) || any(isinf(c))) { scattered[at] = 0; return; }
     float has = dot(c, LUMA);
@@ -413,7 +423,15 @@ void raise(uint3 at : SV_DispatchThreadID) {
     float has = dot(was, LUMA);
     float top = most * dot(found, LUMA);
     was *= min(1.0, top / max(has, 1e-6));
+#ifdef CLEAN
+    // Without ray tracing, CS_ScreenProbes_TemporalResolve leaves stale probe
+    // tiles (16x16 blocks) where probes got no hits; near surfaces take `found`
+    // and blend back to `was` for distant sky (100-250 m).
+    float sky = saturate((c.z - 100.0) / 150.0);
+    light[p] = pack(lerp(found, max(was, found), sky));
+#else
     light[p] = pack(was + found);
+#endif
 }
 #endif
 
@@ -460,10 +478,19 @@ unsafe impl Send for Pass {}
 // SAFETY: as above.
 unsafe impl Sync for Pass {}
 
+/// `VICTORY_AMBIENT_CLEAN=1`: the passes' clamps and the near-surface probe
+/// fix of #151 (by NoLogicAlan): stale probe tiles on faces and hair give way
+/// to the estimate, and very bright cells, air and lamps are capped. Opt-in
+/// until shown not to darken rooms that are right as they are.
+fn clean() -> &'static str {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("VICTORY_AMBIENT_CLEAN").is_some_and(|v| v == "1")) { "#define CLEAN\n" } else { "" }
+}
+
 fn make(device: &ID3D12Device, buffer: impl Fn(u64) -> Option<ID3D12Resource>) -> windows::core::Result<Pass> {
     let mut root: Option<ID3D12RootSignature> = None;
     let mut pipeline = |part: &str, entry| -> windows::core::Result<ID3D12PipelineState> {
-        let code = crate::host::compile(&format!("#define {part}\n{SOURCE}"), entry, s!("cs_5_1"))?;
+        let code = crate::host::compile(&format!("#define {part}\n{}{SOURCE}", clean()), entry, s!("cs_5_1"))?;
         // SAFETY: the root signature is inside the shader; plain creations.
         unsafe {
             if root.is_none() {
@@ -647,5 +674,15 @@ mod tests {
             return;
         };
         make(&host.device, |bytes| host.uav_buffer(bytes)).expect("the passes");
+        // `VICTORY_AMBIENT_CLEAN=1`'s forms of every pass.
+        for (part, entry) in [
+            ("KEEP", s!("keep")),
+            ("KEEP", s!("mean")),
+            ("AIR", s!("clear_air")),
+            ("RAISE", s!("raise")),
+            ("SPECULAR", s!("specular")),
+        ] {
+            crate::host::compile(&format!("#define {part}\n#define CLEAN\n{SOURCE}"), entry, s!("cs_5_1")).expect(part);
+        }
     }
 }
