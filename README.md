@@ -1,5 +1,9 @@
 # VIctory-RTX3050-4gb
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/stevenkalkk)
+
+Voluntary support for the maintenance and testing of this fork; upstream credits remain unchanged.
+
 **Join the Discord:** https://discord.gg/Yzxr2bhp4z (setup help, bug reports, test results, updates; the server is still being built)
 
 An NVIDIA 4 GB VRAM / 16 GB RAM laptop-tuned fork of [VIctory](https://github.com/Marvisak/VIctory), a compatibility layer that runs an Xbox Series S title natively on Windows from files the user supplies.
