@@ -9,6 +9,9 @@ use std::alloc::{Layout, alloc_zeroed, dealloc};
 use std::ffi::c_void;
 use std::ptr::NonNull;
 
+#[cfg(windows)]
+pub(crate) mod quality;
+
 use victory_formats::texture;
 
 use crate::object::{
@@ -1182,6 +1185,8 @@ pub(crate) struct HostTexture {
     /// The texture's flags (asked once: the runtime takes 100 ns to say, and
     /// every texture of every draw is asked about).
     flags: u32,
+    /// Bytes saved by [`quality`] on this host copy (counted in [`quality::COUNTS`] while alive).
+    cut_saved: u64,
 }
 
 /// What a host copy was filled with last: the first level of it and the
@@ -1226,6 +1231,8 @@ struct Hosted {
     wanted: std::sync::atomic::AtomicU32,
     /// The next host copy takes the place of one with fewer levels.
     grown: std::sync::atomic::AtomicBool,
+    /// [`quality`] decision taken at first copy: 0 undecided, 1 cut, 2 kept whole.
+    cut: std::sync::atomic::AtomicU32,
 }
 
 /// Whether a texture the title places in memory is read, kept and uploaded
@@ -1298,6 +1305,13 @@ fn min_mip_for_dim(desc: &ResourceDesc, max_dim: u64) -> u32 {
     mip
 }
 
+/// The level a host copy begins at for views that start at `first` without
+/// `VICTORY_TEXTURE_MAX_DIM` clamping (pure layout/block-alignment check).
+#[cfg(any(windows, test))]
+fn base_level_raw(desc: &ResourceDesc, first: u32) -> u32 {
+    base_level_with_max_dim(desc, first, 0)
+}
+
 /// The level a host copy begins at for views that start at `first`: one the
 /// host can have as a texture's level 0 ([`read_from`]; block-compressed
 /// formats in whole blocks).
@@ -1343,8 +1357,9 @@ pub(crate) fn placed_bytes_from(desc: &[u32; 14], first: u32) -> Option<u64> {
     if !held_only() {
         return placed_bytes(desc);
     }
+    let q = quality::mode();
     let max_dim = texture_max_dim();
-    if first == 0 && max_dim == 0 {
+    if first == 0 && max_dim == 0 && q == quality::Quality::Full {
         return placed_bytes(desc);
     }
     type Known = std::collections::HashMap<([u32; 14], u32), Option<u64>>;
@@ -1356,7 +1371,11 @@ pub(crate) fn placed_bytes_from(desc: &[u32; 14], first: u32) -> Option<u64> {
             let whole = placed_bytes(desc)?;
             // SAFETY: 56 bytes in the description's layout.
             let d = unsafe { desc.as_ptr().cast::<ResourceDesc>().read_unaligned() };
-            let eff = first.max(min_mip_for_dim(&d, max_dim));
+            let eff = if q != quality::Quality::Full {
+                quality::target_of(&d, q, base_level_raw(&d, first))
+            } else {
+                first.max(min_mip_for_dim(&d, max_dim))
+            };
             if eff == 0 {
                 return Some(whole);
             }
@@ -1400,7 +1419,12 @@ pub(crate) fn want_level(this: This, first: u32) {
         r.host.wanted.fetch_min(first, Relaxed);
         return;
     };
-    if host.base == 0 || host.base <= base_level(&r.desc, first) {
+    let want_base = if quality::mode() != quality::Quality::Full {
+        quality::target(r, base_level_raw(&r.desc, first))
+    } else {
+        base_level(&r.desc, first)
+    };
+    if host.base == 0 || host.base <= want_base {
         return;
     }
     r.host.wanted.store(first, Relaxed);
@@ -1543,7 +1567,7 @@ fn lazy() -> bool {
 /// memory: one the host neither renders to nor writes (no target, depth or
 /// unordered access flag). Its host copy can be made again from that
 /// memory; any other texture's contents exist on the host alone.
-#[cfg(windows)]
+#[cfg(any(windows, test))]
 fn fills(desc: &ResourceDesc) -> bool {
     const TARGET_DEPTH_UNORDERED: u32 = 0x7;
     desc.dimension != BUFFER && desc.flags & TARGET_DEPTH_UNORDERED == 0
@@ -1627,15 +1651,45 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             }
         }
         // The levels views show ([`held_only`]), those of the slots shaders
-        // pick by index among them.
+        // pick by index among them, plus optional `VICTORY_TEXTURE_QUALITY`
+        // relative mip reduction (keeping screen art whole).
         let mut base = 0;
-        if shape_fits && r.host.placed.load(Relaxed) && held_only() && alias_of(this).is_none() {
+        let mut cut_saved = 0u64;
+        let mut held_base = 0u32;
+        let quality_on = quality::mode() != quality::Quality::Full && fills(&r.desc);
+        let mut cut_why: Option<quality::Why> = None;
+        let aliased = alias_of(this).is_some();
+        if shape_fits && r.host.placed.load(Relaxed) && held_only() && !aliased {
             let wanted = r.host.wanted.load(Relaxed);
             let viewed = crate::descriptor::host::first_viewed(r.data() as u64).unwrap_or(u32::MAX);
             let first = wanted.min(viewed);
-            if first != u32::MAX || texture_max_dim() > 0 {
-                base = base_level(&r.desc, if first == u32::MAX { 0 } else { first });
+            let view_first = if first == u32::MAX { 0 } else { first };
+            if quality_on {
+                held_base = if first != u32::MAX { base_level_raw(&r.desc, view_first) } else { 0 };
+                base = held_base;
+                match quality::cut(this, r, held_base, false) {
+                    Ok(cut) => {
+                        cut_saved = quality::saved(&r.desc, held_base, cut);
+                        base = cut;
+                        cut_why = Some(quality::Why::Reduced);
+                    }
+                    Err(reason) => cut_why = Some(reason),
+                }
+            } else if first != u32::MAX || texture_max_dim() > 0 {
+                base = base_level(&r.desc, view_first);
             }
+        } else if quality_on {
+            cut_why = Some(if crate::tiles::wanted() {
+                quality::Why::LevelsOnDemand
+            } else if !shape_fits {
+                quality::why_not_desc(&r.desc, quality::mode(), 0).err().unwrap_or(quality::Why::Other)
+            } else if !r.host.placed.load(Relaxed) || !crate::pool::on() {
+                quality::Why::NotPoolPlaceable
+            } else if aliased || crate::texture::host_wrote(this as usize) {
+                quality::Why::AliasOrWritten
+            } else {
+                quality::Why::Other
+            });
         }
         let texture = match texture {
             Some(texture) => Some(texture),
@@ -1663,6 +1717,13 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             None => HostTexture::new(texture, state),
         };
         host.base = base;
+        host.cut_saved = cut_saved;
+        if cut_saved > 0 {
+            quality::made(cut_saved, held_base > 0);
+        }
+        if let Some(why) = cut_why {
+            quality::census(why, host.bytes);
+        }
         host.grown.store(r.host.grown.swap(false, Relaxed), Relaxed);
         if base > 0 {
             HELD[0].fetch_add(1, Relaxed);
@@ -2474,6 +2535,7 @@ impl HostTexture {
             holds: Default::default(),
             ahead: crate::texture::ahead::fresh(),
             flags,
+            cut_saved: 0,
         }
     }
 
@@ -2499,6 +2561,7 @@ impl HostTexture {
             holds: Default::default(),
             ahead: crate::texture::ahead::fresh(),
             flags,
+            cut_saved: 0,
         }
     }
 }
@@ -2512,6 +2575,9 @@ impl Drop for HostTexture {
         if self.filled {
             KINDS[0].fetch_sub(1, Relaxed);
             KINDS[1].fetch_sub(self.bytes, Relaxed);
+        }
+        if self.cut_saved > 0 {
+            quality::gone(self.cut_saved);
         }
     }
 }
@@ -2872,6 +2938,7 @@ fn hand_out_resource(
             placed: std::sync::atomic::AtomicBool::new(false),
             wanted: std::sync::atomic::AtomicU32::new(u32::MAX),
             grown: std::sync::atomic::AtomicBool::new(false),
+            cut: std::sync::atomic::AtomicU32::new(0),
         },
     });
     // The host copy waits for the texture's first use ([`Hosted`]).
