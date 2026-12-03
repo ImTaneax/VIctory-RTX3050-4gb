@@ -81,7 +81,7 @@ const ALWAYS: &[(&str, &str)] = &[
     ("VICTORY_MAX_STEP_MS", "250"),
 ];
 
-/// play-nvidia.ps1's 4-6 GB block (what start-fg2 does not set again).
+/// 4 GB VRAM block (<= 4608 MiB, e.g. RTX 3050 / RTX 2050 4 GB).
 const LOW_VRAM: &[(&str, &str)] = &[
     ("VICTORY_DISPLAY_MODE", "1920x1080"),
     ("VICTORY_LEVELS_ON_DEMAND", "0"),
@@ -92,6 +92,39 @@ const LOW_VRAM: &[(&str, &str)] = &[
     ("VICTORY_EARLY_TEXTURES_MS", "20"),
     ("VICTORY_BAKE_TEXTURES_MS", "2500"),
 ];
+
+/// 6 GB VRAM block (4608 < MiB <= 6656, e.g. RTX 3060 Mobile / RTX 4050 / RTX 3050 6 GB):
+/// gives 6 GB cards room for larger card buffers and higher-resolution textures instead
+/// of capping them to 4 GB limits (Issue #1).
+const MID_VRAM_6GB: &[(&str, &str)] = &[
+    ("VICTORY_CARD_BUFFERS_MB", "1536"),
+    ("VICTORY_TEXTURE_MAX_DIM", "1024"),
+    ("VICTORY_TEXTURE_ROOM_PERCENT", "90"),
+    ("VICTORY_DISPLAY_MODE", "1920x1080"),
+    ("VICTORY_LEVELS_ON_DEMAND", "0"),
+    ("VICTORY_WINDOWS_BAR_MB", "0"),
+    ("VICTORY_TEXTURE_STAGE_MB", "256"),
+    ("VICTORY_TEXTURE_STAGE_MS", "500"),
+    ("VICTORY_EARLY_TEXTURES_MS", "20"),
+    ("VICTORY_BAKE_TEXTURES_MS", "2500"),
+];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum VramTier {
+    FourGb,
+    SixGb,
+    Larger,
+}
+
+fn vram_tier(vram_mib: u64) -> VramTier {
+    if vram_mib > 0 && vram_mib <= 4608 {
+        VramTier::FourGb
+    } else if vram_mib > 4608 && vram_mib <= 6656 {
+        VramTier::SixGb
+    } else {
+        VramTier::Larger
+    }
+}
 
 /// The ray-tracing pipelines the scripts skip (`VICTORY_SKIP_PIPELINES`,
 /// scripts\rt_off_hashes.txt and rt_work_off_hashes.txt).
@@ -189,7 +222,8 @@ pub fn apply() {
         return;
     }
     let (vram, card) = nvidia_card();
-    let low_vram = vram > 0 && vram <= 6144;
+    let tier = vram_tier(vram);
+    let low_vram = tier != VramTier::Larger;
     let dlss = has_dlss(&card);
     let mut set = Vec::new();
     let mut give = |k: &str, v: &str| {
@@ -210,10 +244,17 @@ pub fn apply() {
             give("VICTORY_RENDER_SCALE", "0.5");
         }
     }
+    // Apply 6 GB VRAM tier before `ALWAYS` so its higher card-buffer / room
+    // budgets win over the 4 GB defaults in `ALWAYS` (any user env still wins).
+    if tier == VramTier::SixGb {
+        for (k, v) in MID_VRAM_6GB {
+            give(k, v);
+        }
+    }
     for (k, v) in ALWAYS {
         give(k, v);
     }
-    if low_vram {
+    if tier == VramTier::FourGb {
         for (k, v) in LOW_VRAM {
             give(k, v);
         }
@@ -238,7 +279,11 @@ pub fn apply() {
         "settings       {} of the measured defaults applied ({}, VRAM {vram} MiB{}; {}); VICTORY_DEFAULTS=0 turns them off",
         set.len(),
         if card.is_empty() { "no NVIDIA card found" } else { &card },
-        if low_vram { ", 4-6 GB set" } else { "" },
+        match tier {
+            VramTier::FourGb => ", 4 GB set",
+            VramTier::SixGb => ", 6 GB set",
+            VramTier::Larger => "",
+        },
         if dlss { "DLSS" } else { "no DLSS: the title's own upscaler" }
     );
 }
@@ -337,5 +382,16 @@ mod tests {
         let s = super::skip_pipelines();
         assert!(!s.is_empty());
         assert!(s.split(',').all(|h| h.chars().all(|c| c.is_ascii_hexdigit())));
+    }
+
+    #[test]
+    fn vram_tiers_separate_4gb_6gb_and_larger_cards() {
+        use super::{VramTier, vram_tier};
+        assert_eq!(vram_tier(4096), VramTier::FourGb);
+        assert_eq!(vram_tier(4608), VramTier::FourGb);
+        assert_eq!(vram_tier(6144), VramTier::SixGb);
+        assert_eq!(vram_tier(6656), VramTier::SixGb);
+        assert_eq!(vram_tier(8192), VramTier::Larger);
+        assert_eq!(vram_tier(0), VramTier::Larger);
     }
 }
