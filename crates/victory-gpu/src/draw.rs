@@ -1861,6 +1861,19 @@ impl State {
                         }
                         continue;
                     }
+                    if srv && slot == victory_shader::emit::SLOT_CODE_TABLE {
+                        // Ours: the program's constant table, made with the
+                        // pipeline and kept for the process.
+                        // SAFETY: an open list; the table is never freed.
+                        unsafe {
+                            if compute {
+                                l.SetComputeRootShaderResourceView(param, stage.code_table);
+                            } else {
+                                l.SetGraphicsRootShaderResourceView(param, stage.code_table);
+                            }
+                        }
+                        continue;
+                    }
                     let tabled = srv && crate::pipeline::host::bounded_root_srvs();
                     let Some(&Root::View(address)) = self.roots_ref(compute).get(usize::from(slot))
                     else {

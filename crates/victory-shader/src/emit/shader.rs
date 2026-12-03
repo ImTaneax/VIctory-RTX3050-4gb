@@ -33,6 +33,15 @@ pub const SLOT_TABLE_STRIDES: u8 = 252;
 /// 64-bit entry holds the title slot count, followed by one address per
 /// title slot and a zero address for an out-of-range index.
 pub const SLOT_VIEW_ADDRESSES: u8 = 250;
+/// The program's constant table ([`super::HostShader::code_table`]): a raw
+/// root SRV the host fills once per shader. Kept in the shader as an
+/// internal constant array, the table becomes a per-thread array on the
+/// host (SPIR-V `Private`); read at a computed index, NVIDIA's driver puts
+/// it in scratch memory and reserves that scratch for every thread the card
+/// can hold, about 125 MB per KB of table, never given back. The title's
+/// hair strand and fog raymarch programs (17-21 KB tables) took 4.3 GB of a
+/// 16 GB card that way. `VICTORY_CODE_TABLE_PRIVATE=1` keeps the old form.
+pub const SLOT_CODE_TABLE: u8 = 249;
 /// The bits of a [`SLOT_STRIDES`] dword that hold the stride.
 pub const VIEW_STRIDE_BITS: u32 = (1 << 30) - 1;
 /// In a [`SLOT_STRIDES`] dword: a typed buffer view of an integer format
