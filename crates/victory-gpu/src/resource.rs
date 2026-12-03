@@ -2127,7 +2127,9 @@ fn let_go_idle_with(nonblocking: bool) {
     let keep = *KEEP
         .get_or_init(|| !matches!(std::env::var("VICTORY_TEXTURE_KEEP").as_deref(), Ok("0") | Ok("1")));
     let (idle_ms, most) = match memory {
-        Some([budget, used, ..]) if keep => {
+        // Under host memory pressure idle textures go without a high keep limit:
+        // their uploads' memory is the PC's.
+        Some([budget, used, ..]) if keep && !crate::residency::pressured() => {
             let live = used.saturating_sub(crate::pool::texture_room());
             let reserved = crate::shadow::card_room_kept() + targets_room_kept();
             if budget <= SIX_GIB {

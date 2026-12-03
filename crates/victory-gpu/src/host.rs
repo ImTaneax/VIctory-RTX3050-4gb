@@ -675,18 +675,41 @@ pub(crate) fn removal_context() -> String {
     text
 }
 
-/// Says [`removal_context`] in the log, once: called by whoever finds the
-/// host device removed.
+/// Says [`removal_context`] in the log, once, with the removal reason and
+/// the device-removed data the runtime kept ([`dred_kept`]: the faulting
+/// address in every build): called by whoever finds the host device removed.
 pub(crate) fn log_removal_context() {
     static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    if !(trail_on() || dred_any()) || SAID.swap(true, Ordering::Relaxed) {
+    if SAID.swap(true, Ordering::Relaxed) {
         return;
     }
     tracing::error!("when the host device went: {}", removal_context());
-    if dred_any() {
-        let data = host().map(|h| h.removal_data(&[])).unwrap_or_default();
-        tracing::error!("device-removed data{}", if data.is_empty() { "; none" } else { &data });
-    }
+    let Some(host) = host() else { return };
+    // SAFETY: plain queries of a removed device.
+    let reason = match unsafe { host.device.GetDeviceRemovedReason() } {
+        Ok(()) => "none given (the device says it is not removed)".to_owned(),
+        Err(e) => format!("{e}"),
+    };
+    let (faults, crumbs) = dred_kept();
+    let data = host.removal_data(&[]);
+    tracing::error!(
+        "device removed: {reason}; device-removed data (faulting address kept {faults}, breadcrumbs kept {crumbs}){}",
+        if data.is_empty() { "; none: no page fault recorded" } else { &data }
+    );
+}
+
+/// What device-removed data the runtime is asked to keep at device creation:
+/// `(faulting address, breadcrumbs)`. The faulting address is kept in every
+/// build (negligible cost); breadcrumbs only with the diagnostics switches.
+/// `VICTORY_D3D12_DRED=0`: none.
+pub(crate) fn dred_kept() -> (bool, bool) {
+    static KEPT: OnceLock<(bool, bool)> = OnceLock::new();
+    *KEPT.get_or_init(|| {
+        if std::env::var_os("VICTORY_D3D12_DRED").is_some_and(|v| v == "0") {
+            return (false, false);
+        }
+        (true, dred_on() || dred_light())
+    })
 }
 
 /// Time spent in submissions since the last frame-rate line, in
@@ -932,14 +955,15 @@ pub fn on_failure(report: fn(&str) -> !) {
 /// diagnostics build names the command).
 pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
     let mut text = what.to_string();
+    let mut removed = false;
     if let Some(host) = host() {
         // SAFETY: a plain query.
         if let Err(e) = unsafe { host.device.GetDeviceRemovedReason() } {
             text.push_str(&format!("; device removed: {e}"));
-            log_removal_context();
-            // The report itself, in the failure text: the log's writer may not
-            // get to the lines above before the run ends.
-            if dred_any() {
+            removed = true;
+            // Include the report directly in the failure text too.
+            let (faults, crumbs) = dred_kept();
+            if faults || crumbs {
                 text.push_str(&format!("; context: {}", removal_context()));
                 let data = host.removal_data(&[]);
                 text.push_str(if data.is_empty() { "; device-removed data: none" } else { &data });
@@ -954,6 +978,9 @@ pub(crate) fn fail(what: std::fmt::Arguments) -> ! {
         }
     }
     tracing::error!("{text}");
+    if removed {
+        log_removal_context();
+    }
     // Tests have no log: the reason goes to their output.
     #[cfg(test)]
     eprintln!("host GPU failure: {text}");
@@ -1015,19 +1042,23 @@ fn create() -> windows::core::Result<Host> {
         }
         // Diagnostics: device-removed data (the command that faulted, the
         // faulting address), read when the device is removed.
-        if dred_any() {
+        let (faults, crumbs) = dred_kept();
+        if faults || crumbs {
             let mut dred: Option<ID3D12DeviceRemovedExtendedDataSettings> = None;
             if D3D12GetDebugInterface(&mut dred).is_ok()
                 && let Some(dred) = dred
             {
-                if dred_on() || dred_light() {
+                if crumbs {
                     dred.SetAutoBreadcrumbsEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
                 }
-                dred.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+                if faults {
+                    dred.SetPageFaultEnablement(D3D12_DRED_ENABLEMENT_FORCED_ON);
+                }
                 tracing::info!(
-                    breadcrumbs = dred_on() || dred_light(),
+                    faults,
+                    breadcrumbs = crumbs,
                     markers = dred_on(),
-                    "crash tracing on (device-removed data)"
+                    "crash tracing on (device-removed data; VICTORY_D3D12_DRED=0: off)"
                 );
             } else {
                 tracing::warn!("crash tracing asked for and not there: no device-removed data settings");
