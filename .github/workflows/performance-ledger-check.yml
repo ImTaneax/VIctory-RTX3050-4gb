@@ -1,0 +1,19 @@
+name: Performance ledger checks
+on:
+  push:
+    branches: ['engineering/performance-ledger']
+    paths:
+      - 'bench/performance*'
+      - 'bench/test_performance_ledger.py'
+      - '.github/workflows/performance-ledger-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 -m unittest discover -s bench -p test_performance_ledger.py -v
+      - run: python3 bench/performance_ledger.py --help

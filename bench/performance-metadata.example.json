@@ -1,0 +1,32 @@
+{
+  "scenario": "open-world walking",
+  "route": "fixed-route-id",
+  "save_id": "seed-id",
+  "gpu": "RTX 3050 Laptop",
+  "vram_gb": 4,
+  "cpu": "i5-12450H",
+  "ram_gb": 16,
+  "driver": "unknown",
+  "resolution": "1920x1080",
+  "internal_resolution": "1113x626",
+  "upscaler": "DLSS Balanced",
+  "settings_id": "profile-id",
+  "frame_generation": false,
+  "cache_state": "unknown",
+  "launch_method": "direct",
+  "target_seconds": 300,
+  "build_commit": "0000000000000000000000000000000000000000",
+  "binary_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "outcome": "unknown",
+  "visual_check": "unknown",
+  "start_line": 1,
+  "end_line": 1,
+  "captured_utc": "2026-12-03T00:00:00Z",
+  "hardware_metrics": {
+    "peak_private_ram_mib": null,
+    "peak_working_set_mib": null,
+    "peak_vram_mib": null,
+    "mean_cpu_pct": null,
+    "mean_gpu_pct": null
+  }
+}
