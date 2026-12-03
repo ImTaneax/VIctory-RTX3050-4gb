@@ -106,6 +106,29 @@ pub(crate) struct Shadow {
     place: Option<(windows::Win32::Graphics::Direct3D12::ID3D12Heap, u64)>,
 }
 
+/// Where a copy's "before" hashes lie ([`Card::before`]): a committed buffer
+/// of their own, or with `VICTORY_PACK_SMALL=1` a slot of a shared 4 MiB chunk
+/// (`crate::pack`), reached only as an unordered-access root view at [`Before::gpu`].
+pub(crate) enum BeforeSide {
+    Own(ID3D12Resource),
+    Packed(crate::pack::Slot),
+}
+
+struct Before {
+    side: BeforeSide,
+    gpu: u64,
+    held: u64,
+}
+
+impl Before {
+    fn resource(&self) -> &ID3D12Resource {
+        match &self.side {
+            BeforeSide::Own(buffer) => buffer,
+            BeforeSide::Packed(slot) => slot.resource(),
+        }
+    }
+}
+
 /// What a copy in the card's memory ([`cards`]) has beside the buffer
 /// shaders see.
 struct Card {
@@ -117,7 +140,7 @@ struct Card {
     /// started, in the card's memory too: made when shader writes are
     /// first declared for the copy, and compared with the card's side, on
     /// the card, after each submission that declares some.
-    before: Mutex<Option<ID3D12Resource>>,
+    before: Mutex<Option<Before>>,
     /// Offsets of the copy whose bytes changed on the CPU's side and have
     /// not gone to the card's side yet.
     dirty: Mutex<Vec<(usize, usize)>>,
@@ -2578,8 +2601,8 @@ impl Drop for Shadow {
             } else {
                 CARD_BYTES[0].fetch_sub(card.size, Ordering::Relaxed);
             }
-            if card.before.get_mut().unwrap_or_else(|e| e.into_inner()).is_some() {
-                CARD_BYTES[1].fetch_sub(card_hash_bytes(card.size), Ordering::Relaxed);
+            if let Some(before) = card.before.get_mut().unwrap_or_else(|e| e.into_inner()).as_ref() {
+                CARD_BYTES[1].fetch_sub(before.held, Ordering::Relaxed);
             }
         }
     }
@@ -4362,16 +4385,28 @@ impl Shadow {
     /// card side's bytes from before if made yet, and their size.
     pub(crate) fn card_sides(&self) -> Option<(&ID3D12Resource, Option<ID3D12Resource>, u64)> {
         let card = self.card.as_ref()?;
-        let before = card.before.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let before = card
+            .before
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .map(|b| b.resource().clone());
         Some((&card.staging, before, card.size))
     }
 
+    /// GPU virtual address of this copy's "before" hash buffer (or packed slot),
+    /// if created.
+    pub(crate) fn card_before_gpu(&self) -> Option<u64> {
+        let card = self.card.as_ref()?;
+        card.before.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|b| b.gpu)
+    }
+
     /// Shader writes are declared for a copy in the card's memory: makes
-    /// its "before" twin with `make` (bytes to buffer) if it has none.
+    /// its "before" twin with `make` (bytes to buffer or packed slot) if it has none.
     /// Whether one was made now: the caller fills it, whole, from the
     /// card's side before the submission's lists run. Without one (no
     /// memory) every piece of a declared range is fetched.
-    pub(crate) fn card_make_before(&self, make: impl FnOnce(u64) -> Option<ID3D12Resource>) -> bool {
+    pub(crate) fn card_make_before(&self, make: impl FnOnce(u64) -> Option<BeforeSide>) -> bool {
         let Some(card) = &self.card else {
             return false;
         };
@@ -4379,11 +4414,17 @@ impl Shadow {
         if before.is_some() {
             return false;
         }
-        *before = make(card.size);
-        if before.is_some() {
-            CARD_BYTES[1].fetch_add(card_hash_bytes(card.size), Ordering::Relaxed);
-        }
-        before.is_some()
+        let Some(side) = make(card.size) else {
+            return false;
+        };
+        let (gpu, held) = match &side {
+            // SAFETY: `buffer` is a live D3D12 buffer created by `make`.
+            BeforeSide::Own(buffer) => (unsafe { buffer.GetGPUVirtualAddress() }, card_hash_bytes(card.size)),
+            BeforeSide::Packed(slot) => (slot.gpu(), slot.bytes()),
+        };
+        *before = Some(Before { side, gpu, held });
+        CARD_BYTES[1].fetch_add(held, Ordering::Relaxed);
+        true
     }
 
     /// The declared range `[address, end)` as the compare on the card

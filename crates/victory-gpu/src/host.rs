@@ -1204,6 +1204,97 @@ pub(crate) fn warp_adapter() -> windows::core::Result<IDXGIAdapter> {
 
 #[cfg(test)]
 mod tests {
+    /// `VICTORY_PACK_SMALL`: slots of the hashes' pack on the card, at their
+    /// offsets in one 4 MiB chunk, hashed and compared as committed buffers of
+    /// their own, including slot reuse after a full rehash.
+    #[test]
+    fn packed_hash_slots_compare_as_buffers_of_their_own() {
+        use super::{CARD_COMPARE, card_pass, compile};
+        use crate::pack::{BEFORE, LEAST};
+        use windows::Win32::Graphics::Direct3D12::*;
+
+        let Some(host) = super::host() else {
+            return;
+        };
+        const COPY: u64 = 128 * 1024;
+        let (copy_a, a_ptr) = host.shared_buffer(COPY).unwrap();
+        let (copy_b, b_ptr) = host.shared_buffer(COPY).unwrap();
+        let (own, _) = host.shared_buffer(4096).unwrap();
+        let (differs, d_ptr) = host.shared_buffer(4096).unwrap();
+        let hashes = crate::shadow::card_hash_bytes(COPY);
+        let slot_a = BEFORE.take(host, hashes).expect("slot a");
+        let slot_b = BEFORE.take(host, hashes).expect("slot b");
+        assert_eq!(slot_a.resource(), slot_b.resource(), "one 4 MiB chunk");
+        assert_ne!(slot_a.gpu(), slot_b.gpu());
+        assert!(slot_a.gpu().is_multiple_of(LEAST) && slot_b.gpu().is_multiple_of(LEAST));
+        assert!(slot_a.bytes() >= hashes);
+        let code = compile(CARD_COMPARE, windows::core::s!("main"), windows::core::s!("cs_5_1")).unwrap();
+        // SAFETY: compiled compute shader with embedded root signature.
+        let (root, pso) = unsafe {
+            let root: ID3D12RootSignature = host.device.CreateRootSignature(0, &code).unwrap();
+            let pso: ID3D12PipelineState = host
+                .device
+                .CreateComputePipelineState(&D3D12_COMPUTE_PIPELINE_STATE_DESC {
+                    pRootSignature: std::mem::transmute_copy(&root),
+                    CS: D3D12_SHADER_BYTECODE { pShaderBytecode: code.as_ptr().cast(), BytecodeLength: code.len() },
+                    ..Default::default()
+                })
+                .unwrap();
+            (root, pso)
+        };
+        let span = crate::shadow::CardSpan { first: 0, pieces: 2, skew: 0, from: 0, to: 128 * 1024 };
+        // SAFETY: live buffer.
+        let own_gpu = unsafe { own.GetGPUVirtualAddress() };
+        let pass = |copy: &ID3D12Resource, before: u64, at: u32, mode: u32| {
+            let list = host.new_list().unwrap();
+            // SAFETY: open list, live buffers, matching root signature.
+            unsafe {
+                list.list.SetComputeRootSignature(&root);
+                list.list.SetPipelineState(&pso);
+                list.list.SetComputeRootShaderResourceView(1, copy.GetGPUVirtualAddress());
+                list.list.SetComputeRootUnorderedAccessView(2, before);
+                list.list.SetComputeRootUnorderedAccessView(3, differs.GetGPUVirtualAddress());
+                card_pass(&list.list, &span, COPY as u32, at, mode);
+            }
+            list.close();
+            list
+        };
+        // SAFETY: mappings cover each buffer; nothing is in flight.
+        unsafe {
+            std::ptr::write_bytes(a_ptr, 0x11, COPY as usize);
+            std::ptr::write_bytes(b_ptr, 0x22, COPY as usize);
+            std::ptr::write_bytes(d_ptr, 0xff, 4096);
+        }
+        let seeds = [pass(&copy_a, slot_a.gpu(), 0, 0), pass(&copy_b, slot_b.gpu(), 0, 0), pass(&copy_a, own_gpu, 0, 0)];
+        host.execute(&seeds.iter().collect::<Vec<_>>());
+        // Copy b's piece 1 changes; a's do not.
+        // SAFETY: inside mapping; nothing is in flight.
+        unsafe { b_ptr.add(65536 + 64).write(0x7f) };
+        let checks = [pass(&copy_a, slot_a.gpu(), 0, 1), pass(&copy_b, slot_b.gpu(), 2, 1), pass(&copy_a, own_gpu, 4, 1)];
+        host.execute(&checks.iter().collect::<Vec<_>>());
+        // SAFETY: GPU finished executing `checks`.
+        let got = unsafe { std::slice::from_raw_parts(d_ptr.cast::<u32>(), 6) }.to_vec();
+        assert_eq!([got[0] & 1, got[1] & 1], [0, 0], "copy a unchanged: {got:x?}");
+        assert_eq!([got[2] & 1, got[3] & 1], [0, 1], "copy b piece 1 changed: {got:x?}");
+        assert_eq!(&got[0..2], &got[4..6], "packed slot matches committed buffer: {got:x?}");
+        // Slot a reused by copy b: full seed overwrites old owner's hashes cleanly.
+        // SAFETY: inside mapping; nothing is in flight.
+        unsafe { std::ptr::write_bytes(d_ptr, 0xff, 4096) };
+        let lists = [pass(&copy_b, slot_a.gpu(), 0, 0), pass(&copy_b, slot_a.gpu(), 0, 1)];
+        host.execute(&lists.iter().collect::<Vec<_>>());
+        // SAFETY: GPU finished executing `lists`.
+        let got = unsafe { std::slice::from_raw_parts(d_ptr.cast::<u32>(), 2) }.to_vec();
+        assert_eq!([got[0] & 1, got[1] & 1], [0, 0], "reused slot cleared old hashes: {got:x?}");
+        // Slot b beside slot a in the same chunk was untouched.
+        let lists = [pass(&copy_b, slot_b.gpu(), 0, 1)];
+        host.execute(&lists.iter().collect::<Vec<_>>());
+        // SAFETY: GPU finished executing `lists`.
+        let got = unsafe { std::slice::from_raw_parts(d_ptr.cast::<u32>(), 2) }.to_vec();
+        assert_eq!([got[0] & 1, got[1] & 1], [0, 1], "neighbour slot b untouched: {got:x?}");
+        // SAFETY: plain device health check.
+        assert!(unsafe { host.device.GetDeviceRemovedReason() }.is_ok());
+    }
+
     /// A list of ours is found by its name, with the debug layer's note or not.
     #[cfg(feature = "diagnostics")]
     #[test]
@@ -4837,9 +4928,15 @@ impl Host {
         let mut whole: Vec<Arc<crate::shadow::Shadow>> = Vec::new();
         for shadow in declared.iter().map(|d| &d.0).chain(looked.iter().map(|l| &l.0)) {
             if shadow.card_make_before(|size| {
-                let before = self.uav_buffer(crate::shadow::card_hash_bytes(size))?;
+                let bytes = crate::shadow::card_hash_bytes(size);
+                if crate::pack::on()
+                    && let Some(slot) = crate::pack::BEFORE.take(self, bytes)
+                {
+                    return Some(crate::shadow::BeforeSide::Packed(slot));
+                }
+                let before = self.uav_buffer(bytes)?;
                 name(&before, || "title buffer on the card, hashes of its pieces".into());
-                Some(before)
+                Some(crate::shadow::BeforeSide::Own(before))
             }) {
                 whole.push(shadow.clone());
                 if !dirty.iter().any(|(s, _)| Arc::ptr_eq(s, shadow)) {
@@ -4910,7 +5007,7 @@ impl Host {
                     list.SetPipelineState(&work.pso);
                     list.SetComputeRootUnorderedAccessView(3, work.differs.0.GetGPUVirtualAddress());
                     for (shadow, ranges) in &dirty {
-                        let (Some((_, Some(before), _)), size) = (shadow.card_sides(), shadow.card_hash_size()) else {
+                        let (Some(before_gpu), size) = (shadow.card_before_gpu(), shadow.card_hash_size()) else {
                             continue;
                         };
                         // No twin (it cost the card the copy's size again,
@@ -4920,7 +5017,7 @@ impl Host {
                         // compare after the lists hashes the declared
                         // pieces and flags those whose hash is another.
                         list.SetComputeRootShaderResourceView(1, shadow.buffer.GetGPUVirtualAddress());
-                        list.SetComputeRootUnorderedAccessView(2, before.GetGPUVirtualAddress());
+                        list.SetComputeRootUnorderedAccessView(2, before_gpu);
                         let joins = rehash_runs() || own.is_some();
                         let runs: Vec<crate::shadow::CardSpan> = if whole.iter().any(|s| Arc::ptr_eq(s, shadow)) {
                             vec![shadow.card_run(0, usize::MAX)]
@@ -5040,11 +5137,11 @@ impl Host {
                     list.SetPipelineState(&work.pso);
                     list.SetComputeRootUnorderedAccessView(3, work.differs.0.GetGPUVirtualAddress());
                     for r in plan.ranges.iter().filter(|r| r.compared) {
-                        let (Some((_, Some(before), _)), size) = (r.shadow.card_sides(), r.shadow.card_hash_size()) else {
+                        let (Some(before_gpu), size) = (r.shadow.card_before_gpu(), r.shadow.card_hash_size()) else {
                             continue;
                         };
                         list.SetComputeRootShaderResourceView(1, r.shadow.buffer.GetGPUVirtualAddress());
-                        list.SetComputeRootUnorderedAccessView(2, before.GetGPUVirtualAddress());
+                        list.SetComputeRootUnorderedAccessView(2, before_gpu);
                         // (What is only looked at keeps its hashes: what
                         // changed there is the next declared range's to land.)
                         card_pass(list, &r.span, size as u32, r.at, if flown && !r.picked { 2 } else { 1 });

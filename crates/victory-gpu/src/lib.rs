@@ -56,6 +56,7 @@ mod port_journal;
 mod land;
 pub mod list;
 pub mod object;
+mod pack;
 pub mod pipeline;
 pub mod precompiled;
 #[cfg(windows)]

@@ -46,12 +46,13 @@ static SPARES: AtomicUsize = AtomicUsize::new(SPARE);
 pub(crate) fn room(memory: Option<[u64; 4]>) {
     let pressure = crate::residency::pressured();
     let limit = spares(memory, crate::host::keep_freed() && !pressure);
-    SPARES.store(limit, Ordering::Relaxed);
+    let texture_limit = if trim_on() && card_over_target(memory) { 0 } else { limit };
+    SPARES.store(texture_limit, Ordering::Relaxed);
     let tick = now();
     // A full pool can become idle while another subsystem needs the VRAM.
     // A busy allocator observes the new limit on its next allocation or tick.
     if let Ok(mut pool) = TEXTURES.try_lock() {
-        pool.reclaim(tick, limit, true);
+        pool.reclaim(tick, texture_limit, true);
     }
     if let Ok(mut pool) = STAGING.try_lock() {
         let cap = if crate::residency::very_low_ram() {
@@ -66,8 +67,72 @@ pub(crate) fn room(memory: Option<[u64; 4]>) {
         } else {
             cap
         };
-        pool.reclaim(tick, staging_limit, true);
+        let keep = if trim_on() {
+            kept_after_growth(staging_limit, pool.grew, tick, trim_ms())
+        } else {
+            staging_limit
+        };
+        pool.reclaim(tick, keep, true);
     }
+}
+
+/// `VICTORY_POOL_TRIM=1` (off by default): after `VICTORY_POOL_TRIM_SECS`
+/// (default 10 s) without pool growth, staging trims empty blocks to at most
+/// one, and empty texture blocks drop to zero whenever card usage exceeds
+/// `VICTORY_POOL_TRIM_CARD_MB` (default: 85% of budget on <= 6 GiB cards,
+/// else 10,000 MB). Ported from trustno1-coder/VIctory-NVIDIA (`8f7f28a7`).
+pub(crate) fn trim_on() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var_os("VICTORY_POOL_TRIM").is_some_and(|v| v == "1");
+        if on {
+            tracing::info!(
+                idle_ms = trim_ms(),
+                card_target_mb = card_target_override().map(|b| b >> 20),
+                "pools release empty blocks after idle window and over card target (VICTORY_POOL_TRIM=1)"
+            );
+        }
+        on
+    })
+}
+
+fn trim_ms() -> u64 {
+    static MS: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *MS.get_or_init(|| {
+        std::env::var("VICTORY_POOL_TRIM_SECS")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .unwrap_or(10)
+            .saturating_mul(1000)
+    })
+}
+
+fn card_target_override() -> Option<u64> {
+    static BYTES: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    *BYTES.get_or_init(|| {
+        std::env::var("VICTORY_POOL_TRIM_CARD_MB")
+            .ok()
+            .and_then(|v| v.trim().parse::<u64>().ok())
+            .map(|mb| mb << 20)
+    })
+}
+
+fn card_over_target(memory: Option<[u64; 4]>) -> bool {
+    const SIX_GIB: u64 = 6 << 30;
+    const DEFAULT_LARGE_TARGET: u64 = 10_000 << 20;
+    let Some([budget, used, ..]) = memory else {
+        return false;
+    };
+    let target = match card_target_override() {
+        Some(bytes) => bytes,
+        None if budget > 0 && budget <= SIX_GIB => budget / 100 * 85,
+        None => DEFAULT_LARGE_TARGET,
+    };
+    used > target
+}
+
+fn kept_after_growth(limit: usize, grew: u64, now: u64, window: u64) -> usize {
+    if now.saturating_sub(grew) < window { limit } else { limit.min(1) }
 }
 
 /// Immediately releases all completely empty texture and staging pool blocks under OOM pressure.
@@ -284,6 +349,9 @@ struct Pool<B> {
     most: usize,
     retry_growth_at: u64,
     block_size: u64,
+    /// When a block was last added (ms): empty blocks beyond one are released
+    /// once [`trim_ms`] passes without growth when `VICTORY_POOL_TRIM=1`.
+    grew: u64,
 }
 
 impl<B: Clone> Pool<B> {
@@ -296,6 +364,7 @@ impl<B: Clone> Pool<B> {
             most,
             retry_growth_at: 0,
             block_size: BLOCK,
+            grew: 0,
         }
     }
 
@@ -395,7 +464,9 @@ impl<B: Clone> Pool<B> {
             }
         };
         let block_size = self.block_size;
-        self.blocks[i] = Some(Block { memory, free: Ranges::new(block_size), size: block_size, used_to: 0, made, since: crate::host::now_ms() });
+        let since = crate::host::now_ms();
+        self.blocks[i] = Some(Block { memory, free: Ranges::new(block_size), size: block_size, used_to: 0, made, since });
+        self.grew = since;
         i
     }
 
@@ -1038,5 +1109,45 @@ mod tests {
             // SAFETY: plain query.
             assert!(host.device.GetDeviceRemovedReason().is_ok());
         }
+    }
+
+    #[test]
+    fn trimmed_pools_keep_empty_blocks_only_after_recent_growth() {
+        assert_eq!(kept_after_growth(2, 1000, 5000, 10_000), 2);
+        assert_eq!(kept_after_growth(2, 1000, 11_000, 10_000), 1);
+        assert_eq!(kept_after_growth(0, 1000, 11_000, 10_000), 0);
+        assert_eq!(kept_after_growth(1, 1000, 1_000_000, 10_000), 1);
+        let mut pool: Pool<u32> = Pool::new(2);
+        let mut n = 0;
+        let mut pieces = Vec::new();
+        for _ in 0..3 {
+            let make = || {
+                n += 1;
+                Some(n)
+            };
+            pieces.push(pool.take(24 << 20, 512, 0, make).unwrap().0);
+        }
+        assert_eq!(pool.blocks(), 2);
+        for piece in pieces {
+            pool.give(piece, 0);
+        }
+        let grew = pool.grew;
+        pool.reclaim(REST + 1, kept_after_growth(2, grew, grew + 1, 10_000), true);
+        assert_eq!(pool.blocks(), 2, "kept while it grew lately");
+        pool.reclaim(REST + 1, kept_after_growth(2, grew, grew + 10_000, 10_000), true);
+        assert_eq!(pool.blocks(), 1, "one empty block kept after the window");
+    }
+
+    #[test]
+    fn card_over_target_scales_for_4gb_gpus() {
+        assert!(!card_over_target(None));
+        // 4 GB card (~3.37 GB budget): 85% threshold is ~2.86 GB.
+        let budget = 3367u64 << 20;
+        let threshold = budget / 100 * 85;
+        assert!(!card_over_target(Some([budget, threshold, 0, 0])));
+        assert!(card_over_target(Some([budget, threshold + 1, 0, 0])));
+        // Large 12 GB card: 10,000 MB default target.
+        assert!(!card_over_target(Some([12 << 30, 10_000 << 20, 0, 0])));
+        assert!(card_over_target(Some([12 << 30, (10_000 << 20) + 1, 0, 0])));
     }
 }
