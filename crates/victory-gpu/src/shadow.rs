@@ -428,6 +428,7 @@ fn card_room_for(size: u64) -> Option<ID3D12Resource> {
         }
         return None;
     }
+    crate::ahead::want_card();
     // On tight VRAM caps (<= 512 MiB), keep half the budget free for >= 2 MiB hot RW buffers
     // so smaller 1-2 MiB buffers cannot crowd them into slow CPU snapshot compares.
     let small_cap = if most <= (512 << 20) && size < (2 << 20) { most / 2 } else { most };
@@ -438,7 +439,11 @@ fn card_room_for(size: u64) -> Option<ID3D12Resource> {
         CARD_BYTES[0].fetch_sub(size, Ordering::Relaxed);
         return None;
     }
-    let buffer = host.uav_buffer(size);
+    let buffer = if size == crate::ahead::SIZE {
+        crate::ahead::card().or_else(|| host.uav_buffer(size))
+    } else {
+        host.uav_buffer(size)
+    };
     if buffer.is_none() {
         CARD_BYTES[0].fetch_sub(size, Ordering::Relaxed);
     }
