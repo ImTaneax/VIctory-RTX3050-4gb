@@ -217,6 +217,7 @@ pub fn apply() {
         for (k, v) in LOW_VRAM {
             give(k, v);
         }
+        guard_low_vram_overrides();
     }
     let skip = skip_pipelines();
     if !skip.is_empty() {
@@ -242,6 +243,57 @@ pub fn apply() {
         if dlss { "DLSS" } else { "no DLSS: the title's own upscaler" }
     );
 }
+
+/// Checks for desktop/Series-X overrides injected by external launchers (such
+/// as Foxhound) that destabilize 4-6 GB GPUs: `VICTORY_LEVELS_ON_DEMAND=1`
+/// disables `held_only()` and `VICTORY_TEXTURE_MAX_DIM`, blowing past a 4 GB
+/// VRAM budget into `E_OUTOFMEMORY` / `DXGI_ERROR_DEVICE_HUNG`;
+/// `VICTORY_RIPE_BLOCKS=0` risks GPU page faults on newly allocated texture
+/// blocks; `VICTORY_CARD_AWAKE=1` wastes GPU cycles on laptops.
+///
+/// Unless `VICTORY_4GB_GUARD=0`, clamps those three back to 4 GB-safe values
+/// and warns on any risky external overrides.
+fn guard_low_vram_overrides() {
+    let enforce = !std::env::var("VICTORY_4GB_GUARD").is_ok_and(|v| v.trim() == "0");
+    let mut fixed = Vec::new();
+    let mut warned = Vec::new();
+    for &(key, unsafe_val, safe_val, why) in LOW_VRAM_CLAMPS {
+        if std::env::var(key).ok().as_deref().map(str::trim) == Some(unsafe_val) {
+            if enforce {
+                // SAFETY: called first thing in `main`, before any other thread exists.
+                unsafe { std::env::set_var(key, safe_val) };
+                fixed.push(format!("{key}={unsafe_val} -> {safe_val} ({why})"));
+            } else {
+                warned.push(format!("{key}={unsafe_val} ({why})"));
+            }
+        }
+    }
+    if std::env::var("VICTORY_CARD_BUFFERS_MIN_KB")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .is_some_and(|kb| kb < 1024)
+    {
+        warned.push("VICTORY_CARD_BUFFERS_MIN_KB<1024 (floods 4 GB VRAM with small buffers)".to_owned());
+    }
+    if !fixed.is_empty() {
+        println!(
+            "4GB guard      clamped unsafe launcher overrides (set VICTORY_4GB_GUARD=0 to allow): {}",
+            fixed.join("; ")
+        );
+    }
+    if !warned.is_empty() {
+        println!(
+            "4GB WARNING    external launcher set high-VRAM options that may OOM/hang 4 GB cards: {}",
+            warned.join("; ")
+        );
+    }
+}
+
+const LOW_VRAM_CLAMPS: &[(&str, &str, &str, &str)] = &[
+    ("VICTORY_LEVELS_ON_DEMAND", "1", "0", "disables held_only/texture cap on 4 GB"),
+    ("VICTORY_RIPE_BLOCKS", "0", "2", "risks GPU page faults on new blocks"),
+    ("VICTORY_CARD_AWAKE", "1", "0", "wastes GPU power/clock on 4 GB laptops"),
+];
 
 /// The title's own settings start-fg2.ps1 writes before every start
 /// (bench\game-settings.ps1; the title writes its values back when it
@@ -337,5 +389,12 @@ mod tests {
         let s = super::skip_pipelines();
         assert!(!s.is_empty());
         assert!(s.split(',').all(|h| h.chars().all(|c| c.is_ascii_hexdigit())));
+    }
+
+    #[test]
+    fn low_vram_clamps_target_unsafe_launcher_settings() {
+        assert!(super::LOW_VRAM_CLAMPS.iter().any(|&(k, bad, good, _)| k == "VICTORY_LEVELS_ON_DEMAND" && bad == "1" && good == "0"));
+        assert!(super::LOW_VRAM_CLAMPS.iter().any(|&(k, bad, good, _)| k == "VICTORY_RIPE_BLOCKS" && bad == "0" && good == "2"));
+        assert!(super::LOW_VRAM_CLAMPS.iter().any(|&(k, bad, good, _)| k == "VICTORY_CARD_AWAKE" && bad == "1" && good == "0"));
     }
 }

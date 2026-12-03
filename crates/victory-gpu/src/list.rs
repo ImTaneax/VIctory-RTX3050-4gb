@@ -283,13 +283,20 @@ pub(crate) fn idle_limit_for(very_low_ram: bool, pressured: bool) -> (usize, u64
 #[cfg(windows)]
 pub(crate) fn idle_limit(pressured: bool) -> (usize, u64) {
     let (lists, bytes) = idle_limit_for(crate::residency::very_low_ram(), pressured);
-    // `VICTORY_IDLE_LISTS` (on unless 0; `VICTORY_AB` flips it): at least
-    // 448 idle lists, the bytes as they were. Lists come back in bursts and
-    // are wanted again soon after: on a 16 GB PC with 192-256 kept, up to 208
-    // lists a 10 s were not kept at their recycle and up to 218 were made
-    // anew, 25-740 ms of making on the translating threads, up to 9 ms a list
-    // (2026-11-30). An idle list holds no scratch (its chunks went back).
-    if crate::toggled!("VICTORY_IDLE_LISTS") { (lists.max(448), bytes) } else { (lists, bytes) }
+    // `VICTORY_IDLE_LISTS` (on unless 0; `VICTORY_AB` flips it; a number > 1
+    // sets the floor directly, default 640): idle lists hold 0 MB of scratch
+    // (their chunks returned to the pool), while dropping recycled lists during
+    // loading bursts caused thousands of expensive D3D12 command-allocator
+    // recreations (~4.2 s / 10 s in issue #1 logs).
+    static FLOOR: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    let floor = *FLOOR.get_or_init(|| {
+        std::env::var("VICTORY_IDLE_LISTS")
+            .ok()
+            .and_then(|v| v.trim().parse::<usize>().ok())
+            .filter(|&n| n > 1)
+            .map_or(640, |n| n.min(2048))
+    });
+    if crate::toggled!("VICTORY_IDLE_LISTS") { (lists.max(floor), bytes) } else { (lists, bytes) }
 }
 
 #[cfg(windows)]
