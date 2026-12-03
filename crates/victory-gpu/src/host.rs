@@ -4015,16 +4015,43 @@ impl RelayBack {
             let cut: Vec<(usize, usize)> = order.iter().map(|&p| (start(pieces[p].0) + pieces[p].1, pieces[p].2)).collect();
             let jobs = land::jobs(&cut);
             let put: Vec<std::sync::atomic::AtomicU64> = self.work.iter().map(|_| Default::default()).collect();
-            land::each(jobs.len(), &|j| {
-                let working = std::time::Instant::now();
-                let mut notes = land::Notes::default();
-                for &p in &order[jobs[j].clone()] {
-                    let (i, at, n) = pieces[p];
-                    put[i].fetch_add(self.work[i].0.land_back(at, n, &mut notes), Ordering::Relaxed);
+            if !jobs.is_empty() {
+                let mut unique: Vec<(usize, &crate::shadow::Shadow)> = Vec::new();
+                for &(i, _, _) in &pieces {
+                    let s = self.work[i].0.as_ref();
+                    let ptr = std::sync::Arc::as_ptr(&self.work[i].0) as usize;
+                    if !unique.iter().any(|&(p, _)| p == ptr) {
+                        unique.push((ptr, s));
+                    }
                 }
-                notes.flush();
-                land::spent(land::stat::BACK_ALL, working);
-            });
+                unique.sort_unstable_by_key(|&(ptr, _)| ptr);
+                let prepared: Vec<(usize, Option<crate::shadow::BackLanding<'_>>)> =
+                    unique.into_iter().map(|(ptr, s)| (ptr, crate::shadow::BackLanding::prepare(s))).collect();
+                land::each(jobs.len(), &|j| {
+                    let working = std::time::Instant::now();
+                    thread_local! {
+                        static BATCH: std::cell::RefCell<Vec<(usize, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
+                    }
+                    land::Notes::with_reused(|notes| {
+                        BATCH.with(|cell| {
+                            let mut batch = cell.borrow_mut();
+                            for run in order[jobs[j].clone()].chunk_by(|&a, &b| pieces[a].0 == pieces[b].0) {
+                                let i = pieces[run[0]].0;
+                                let ptr = std::sync::Arc::as_ptr(&self.work[i].0) as usize;
+                                let Ok(pos) = prepared.binary_search_by_key(&ptr, |&(p, _)| p) else { continue };
+                                let Some(landing) = prepared[pos].1.as_ref() else { continue };
+                                batch.clear();
+                                batch.extend(run.iter().map(|&p| (pieces[p].1, pieces[p].2)));
+                                put[i].fetch_add(landing.land_pieces(&batch, notes), Ordering::Relaxed);
+                            }
+                            batch.clear();
+                        });
+                        notes.flush();
+                    });
+                    land::spent(land::stat::BACK_ALL, working);
+                });
+                drop(prepared);
+            }
             land::count(land::stat::JOBS, jobs.len() as u64);
             written.extend(put.iter().map(|p| p.load(Ordering::Relaxed)));
         } else {
@@ -5345,6 +5372,21 @@ impl Host {
                 pieces.iter().map(|(shadow, lo, hi, _)| (shadow.span().0 as usize + lo, hi - lo)).collect();
             let jobs = land::jobs(&titles);
             let put = std::sync::atomic::AtomicU64::new(0);
+            let mut unique: Vec<(usize, &crate::shadow::Shadow, usize, usize)> = Vec::new();
+            for (shadow, lo, hi, _) in &pieces {
+                let ptr = std::sync::Arc::as_ptr(shadow) as usize;
+                if let Some(entry) = unique.iter_mut().find(|e| e.0 == ptr) {
+                    entry.2 = entry.2.min(*lo);
+                    entry.3 = entry.3.max(*hi);
+                } else {
+                    unique.push((ptr, shadow.as_ref(), *lo, *hi));
+                }
+            }
+            unique.sort_unstable_by_key(|&(ptr, ..)| ptr);
+            let prepared: Vec<(usize, Option<crate::shadow::CardLanding<'_>>)> = unique
+                .into_iter()
+                .map(|(ptr, shadow, lo, hi)| (ptr, crate::shadow::CardLanding::prepare(shadow, lo, hi, after)))
+                .collect();
             land::each(jobs.len(), &|j| {
                 let working = std::time::Instant::now();
                 if let Some(check) = &check {
@@ -5353,18 +5395,30 @@ impl Host {
                         unsafe { check.look(i, data) };
                     }
                 }
-                let mut notes = land::Notes::default();
-                for run in pieces[jobs[j].clone()].chunk_by(|a, b| std::sync::Arc::ptr_eq(&a.0, &b.0)) {
-                    let addressed: Vec<(usize, usize, usize)> =
-                        run.iter().map(|(_, lo, hi, at)| (*lo, *hi, data + *at as usize)).collect();
-                    // SAFETY: the mapping of the fetched bytes, `total` of
-                    // them; the copy into it has run, and the next waits
-                    // for this call.
-                    put.fetch_add(unsafe { run[0].0.land_card(&addressed, after, &mut notes) }, Ordering::Relaxed);
+                thread_local! {
+                    static ADDRESSED: std::cell::RefCell<Vec<(usize, usize, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
                 }
-                notes.flush();
+                land::Notes::with_reused(|notes| {
+                    ADDRESSED.with(|cell| {
+                        let mut addressed = cell.borrow_mut();
+                        for run in pieces[jobs[j].clone()].chunk_by(|a, b| std::sync::Arc::ptr_eq(&a.0, &b.0)) {
+                            let ptr = std::sync::Arc::as_ptr(&run[0].0) as usize;
+                            let Ok(pos) = prepared.binary_search_by_key(&ptr, |&(p, _)| p) else { continue };
+                            let Some(landing) = prepared[pos].1.as_ref() else { continue };
+                            addressed.clear();
+                            addressed.extend(run.iter().map(|(_, lo, hi, at)| (*lo, *hi, data + *at as usize)));
+                            // SAFETY: the mapping of the fetched bytes, `total` of
+                            // them; the copy into it has run, and the next waits
+                            // for this call.
+                            put.fetch_add(unsafe { landing.land_pieces(&addressed, notes) }, Ordering::Relaxed);
+                        }
+                        addressed.clear();
+                    });
+                    notes.flush();
+                });
                 land::spent(land::stat::CARD_ALL, working);
             });
+            drop(prepared);
             land::count(land::stat::JOBS, jobs.len() as u64);
             written = put.into_inner();
         } else {
