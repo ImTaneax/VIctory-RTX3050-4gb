@@ -516,6 +516,7 @@ fn sweep() {
     crate::shadow::let_go_idle();
     crate::texture::let_go_idle();
     crate::resource::let_go_idle();
+    crate::resource::compact();
 }
 
 /// The number of the newest submission begun, and of the newest of which all
@@ -9824,6 +9825,40 @@ impl Meter {
                 crate::descriptor::host::KEPT_VIEWS.load(Ordering::Relaxed)
             );
             crate::tiles::status();
+            // What of ours holds the card's memory, by kind (release
+            // builds too: the diagnostics memory line has more).
+            {
+                let mb = |v: u64| v >> 20;
+                let [textures, texture_bytes] = [0, 1].map(|i| crate::resource::HOST_TEXTURES[i].load(Ordering::Relaxed));
+                let kinds: Vec<u64> = crate::resource::KINDS.iter().map(|k| k.load(Ordering::Relaxed)).collect();
+                let (buffers, twins) = crate::shadow::card_bytes();
+                let card = host().and_then(|h| h.video_memory()).unwrap_or_default();
+                tracing::info!(
+                    "the card's memory by kind: {} MB in use of a budget of {} MB; \
+                    textures the title fills {} alive {} MB (in blocks {} MB, {} MB of the blocks free), \
+                    their levels given on demand {} MB; textures the host renders to or writes {} alive {} MB; \
+                    card copies of title buffers {} MB and their before twins {} MB; \
+                    since the start {} textures the title fills let go as idle ({} MB); \
+                    {} made again elsewhere ({} MB) to empty blocks, {} blocks given back, {} given up (VICTORY_TEXTURE_COMPACT)",
+                    mb(card[1]),
+                    mb(card[0]),
+                    kinds[0],
+                    mb(kinds[1]),
+                    mb(crate::pool::texture_blocks_total_bytes()),
+                    mb(crate::pool::texture_room()),
+                    mb(crate::tiles::given_total()),
+                    textures.saturating_sub(kinds[0]),
+                    mb(texture_bytes.saturating_sub(kinds[1])),
+                    mb(buffers),
+                    mb(twins),
+                    kinds[2],
+                    mb(kinds[3]),
+                    crate::resource::COMPACTED[0].load(Ordering::Relaxed),
+                    mb(crate::resource::COMPACTED[1].load(Ordering::Relaxed)),
+                    crate::pool::DRAINED[0].load(Ordering::Relaxed),
+                    crate::pool::DRAINED[1].load(Ordering::Relaxed),
+                );
+            }
             {
                 let [queued, due, away, partly, oldest] =
                     [0, 1, 2, 3, 4].map(|i| crate::draw::HEAP_TEXTURES_QUEUE[i].load(Ordering::Relaxed));

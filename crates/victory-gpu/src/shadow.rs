@@ -340,6 +340,16 @@ pub(crate) fn card_stats() -> [u64; 10] {
     out
 }
 
+/// Live bytes held on the card by buffer/window copies and their before-twins.
+pub(crate) fn card_bytes() -> (u64, u64) {
+    (
+        CARD_BYTES[0].load(Ordering::Relaxed)
+            + WINDOW_CARD_BYTES.load(Ordering::Relaxed)
+            + WINDOW_MAPPED_BYTES.load(Ordering::Relaxed),
+        CARD_BYTES[1].load(Ordering::Relaxed),
+    )
+}
+
 /// The bytes of the hashes kept on the card for a copy of `size` bytes: 16
 /// for each 64 KiB piece (a copy that does not start on a piece boundary
 /// has one piece more).
